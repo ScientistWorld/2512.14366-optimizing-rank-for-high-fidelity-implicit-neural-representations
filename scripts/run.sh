@@ -1,20 +1,53 @@
 #!/bin/bash
-# Example job script submitted via the end-of-turn YAML block.
+# Test job: Quick validation of Muon optimizer on single Kodak image.
+# Tests: ReLU MLP + Muon vs ReLU MLP + Adam on kodim01.png
 #
-# This runs inside the compute container with:
-#   - Your workspace mounted at /home/user
-#   - GPU(s) available
-#   - No internet access
-#
-# Make sure all data, code, and dependencies are already in the
-# workspace or baked into the container before submitting.
-
 set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+echo "=== GPU Test: Muon vs Adam on INR ==="
+echo "GPU available: $CUDA_VISIBLE_DEVICES"
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+# Quick test: 500 epochs (instead of 5000) on single image
+# This verifies the pipeline works end-to-end
+
+# Test 1: ReLU MLP + Adam (baseline)
+echo "[Test 1] ReLU MLP + Adam..."
+python -m method.train \
+    --image data/kodak/kodim01.png \
+    --arch relu_mlp \
+    --optimizer adam \
+    --epochs 500 \
+    --hidden_dim 300 \
+    --num_layers 5 \
+    --lr 0.003 \
+    --batch_size 8192 \
+    --eval_every 100 \
+    --output_dir checkpoints \
+    --device cuda \
+    --seed 42
+
+# Test 2: ReLU MLP + Muon (core claim)
+echo "[Test 2] ReLU MLP + Muon..."
+python -m method.train \
+    --image data/kodak/kodim01.png \
+    --arch relu_mlp \
+    --optimizer muon \
+    --epochs 500 \
+    --hidden_dim 300 \
+    --num_layers 5 \
+    --muon_lr 0.1 \
+    --aux_lr 0.003 \
+    --batch_size 8192 \
+    --eval_every 100 \
+    --output_dir checkpoints \
+    --device cuda \
+    --seed 42
+
+echo ""
+echo "=== Quick test complete ==="
+echo "Checkpoints saved in checkpoints/"
+echo ""
+echo "To run full evaluation on all 24 images:"
+echo "  bash scripts/evaluate.sh"

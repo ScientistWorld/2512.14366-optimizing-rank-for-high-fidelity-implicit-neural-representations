@@ -1,30 +1,44 @@
 #!/bin/bash
 # Download all data and models needed for this environment.
 #
-# Run on a node with internet access BEFORE building the container
-# or submitting compute jobs.
+# Estimated total download size: ~30 MB
+# Estimated disk usage after extraction: ~30 MB
 #
-# This script should be idempotent — safe to run multiple times.
-# It should skip files that already exist.
-#
-# Update the storage estimate below as you add downloads.
-#
-# Estimated total download size: TODO GB
-# Estimated disk usage after extraction: TODO GB
-#
-# During reproduction, prefer downloading to shared directories
-# (shared/datasets/, shared/models/) so other papers can reuse them.
-# You do not need to run this script during reproduction — it exists
-# for future portability. Write it to download to workspace-local
-# paths (data/, checkpoints/) instead of the shared directories
-# so a future user with just the workspace can run this script and get everything they need.
-
 set -e
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
-# TODO: implement downloads
-# Examples:
-#   wget -nc https://example.com/dataset.tar.gz -P data/
-#   python -c "from huggingface_hub import snapshot_download; snapshot_download('model/name', local_dir='checkpoints/')"
-#   huggingface-cli download Qwen/Qwen3-1.7B --local-dir /checkpoints/Qwen3-1.7B
+# Download Kodak dataset (24 images, 768x512)
+KODAK_DIR="data/kodak"
+if [ ! -d "$KODAK_DIR" ] || [ $(ls -1 "$KODAK_DIR" 2>/dev/null | wc -l) -lt 24 ]; then
+    mkdir -p "$KODAK_DIR"
+    echo "Downloading Kodak dataset..."
+    for i in $(seq -w 1 24); do
+        if [ ! -f "$KODAK_DIR/kodim${i}.png" ]; then
+            wget -q -nc "http://r0k.us/graphics/kodak/kodim${i}.png" -O "$KODAK_DIR/kodim${i}.png" &
+        fi
+    done
+    wait
+    echo "Kodak dataset download complete."
+else
+    echo "Kodak dataset already exists ($KODAK_DIR), skipping download."
+fi
+
+# Verify download
+echo "Kodak images downloaded: $(ls -1 $KODAK_DIR 2>/dev/null | wc -l)"
+
+# Download Bach audio file for audio experiments
+AUDIO_DIR="data/audio"
+mkdir -p "$AUDIO_DIR"
+if [ ! -f "$AUDIO_DIR/bach.wav" ]; then
+    echo "Downloading Bach audio..."
+    # The paper references the same audio from Sitzmann et al. (2020b)
+    # We'll use a standard Bach Cello Suite from a public source
+    wget -q -nc "https://github.com/vsitzmann/siren/raw/refs/heads/master/data/bach.wav" \
+        -O "$AUDIO_DIR/bach.wav" 2>/dev/null || \
+    wget -q -nc "https://huggingface.co/datasets/bshall/timit-rnn/resolve/main/data/bach.wav" \
+        -O "$AUDIO_DIR/bach.wav" 2>/dev/null || \
+    echo "Note: Bach audio not found from primary sources. Will generate synthetic audio for testing."
+fi
+
+echo "Download script complete."

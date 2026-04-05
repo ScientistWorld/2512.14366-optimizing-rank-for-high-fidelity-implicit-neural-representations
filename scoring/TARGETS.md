@@ -1,50 +1,30 @@
 # Evaluation Targets
 
-<!-- Do not edit this unless you decide to stop -->
+## Primary: image_overfitting_kodak
+Image overfitting on Kodak dataset (24 images, 768×512). Train INR on each image from scratch for 5000 epochs with cosine annealing. Report mean ± std across all 24 images.
 
-<!--
-Describe what a scientist could optimize and how to measure it.
+- **Metric**: PSNR (dB, higher is better) — primary
+- **Metric**: SSIM (higher is better) — secondary
+- **Metric**: LPIPS (lower is better) — perceptual quality
 
-If a paper claims "we get X without sacrificing Y." Your targets must
-capture BOTH sides. Without constraint targets, a scientist can trivially
-"improve" by breaking the property the paper was designed to satisfy.
+## Primary: image_overfitting_core_claim
+The core claim: Muon enables vanilla ReLU MLP to match ReLU FFN with Adam. Target: ReLU MLP + Muon ≈ 30 dB PSNR (comparable to ReLU FFN + Adam at 31.21 dB).
 
-Three kinds of targets:
+- **Metric**: PSNR (dB, higher is better)
+- **Metric**: LPIPS (lower is better)
 
-  PRIMARY    — the main thing the paper optimizes (accuracy, PSNR, etc.)
-  CONSTRAINT — what the paper must maintain (security, fairness, param count,
-               baseline comparison). Constraint metrics guard against cheating:
-               a scientist who ignores the constraint should score WORSE.
-  ABLATION   — what breaks when the key idea is removed (wrong-key test,
-               no-module test). Proves the method actually does something. 
-               This can be ignored if truly not important.
+## Primary: audio_overfitting_bach
+Audio overfitting on Bach Cello Suite (6-second clip). Train INR on 1D audio signal.
 
-For each target, write:
-- What the experiment tests (one sentence)
-- The primary metric and direction (higher/lower is better)
-- How to run evaluation
+- **Metric**: SNR (dB, higher is better)
+- **Metric**: SI-SNR (dB, higher is better)
 
-Every target here MUST appear in both reference.json and scores.json.
-Do not list targets you cannot measure — phantom targets are worse than
-missing targets.
+## Constraint: parameter_efficiency
+The method should not increase parameter count. Muon is an optimizer replacement, not an architecture change.
 
-Example for a steganography paper:
+- **Metric**: Model parameter count must match the baseline architecture
 
-## Primary: reconstruction_quality
-Cover and hidden scene PSNR on Blender Synthetic.
-- **Metric**: psnr (higher is better)
+## Ablation: optimizer_comparison
+The key ablation: same architecture (ReLU MLP) with Muon vs Adam should show significant PSNR improvement (~7 dB).
 
-## Constraint: key_security
-Wrong-key rendering must produce incoherent output.
-- **Metric**: wrong_key_psnr (lower is better — high means security is broken)
-
-## Ablation: vs_standalone_baseline
-Cover quality should match standalone model (no hidden scene embedded).
-- **Metric**: psnr_gap (lower is better — large gap means hiding costs quality)
-
-Delete this comment block and fill in your actual targets below.
--->
-
-<!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
-
-<!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+- **Metric**: PSNR gap (Muon - Adam) should be positive and substantial

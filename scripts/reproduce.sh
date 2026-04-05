@@ -1,24 +1,36 @@
 #!/bin/bash
 # Reproduce the paper's results end-to-end.
 #
-# This script runs inside the compute container and should call
-# scripts/baseline.sh and scripts/method.sh to run baselines and
-# the paper's method, each of which calls scripts/evaluate.sh.
-#
 # Assumes:
 #   - Container is built (environment/container.sif)
 #   - Data and models are downloaded (via scripts/download.sh)
 #   - Working directory is /home/user
 #
-# This is the "gold standard" reproduction — 
-# You do not need to run this, but keep this in good shape
-# so other agents can easily run a full loop of reproduction and get the paper's numbers.
-
 set -e
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+echo "=== End-to-End INR Reproduction ==="
+
+# Step 1: Run baselines
+echo ""
+echo "=== Step 1: Running baselines (Adam optimizer) ==="
+bash scripts/baseline.sh
+
+# Step 2: Run Muon method
+echo ""
+echo "=== Step 2: Running Muon method ==="
+bash scripts/method.sh
+
+# Step 3: Final evaluation and scoring
+echo ""
+echo "=== Step 3: Final scoring ==="
+python -m eval.evaluate \
+    --checkpoint_dir checkpoints \
+    --data_dir data/kodak \
+    --output scoring/scores.json \
+    --device cuda
+
+echo ""
+echo "=== Reproduction complete ==="
+echo "Results written to scoring/scores.json"

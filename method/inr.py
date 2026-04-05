@@ -1,0 +1,265 @@
+"""
+Implicit Neural Representation (INR) architectures.
+Implements: ReLU MLP, ReLU FFN (Fourier Features), Gaussian MLP, SIREN, WIRE, FINER.
+"""
+import torch
+import torch.nn as nn
+import numpy as np
+import math
+
+
+class Sin(nn.Module):
+    """Sine activation for SIREN."""
+    def forward(self, x):
+        return torch.sin(x)
+
+
+class Gaussian(nn.Module):
+    """Gaussian activation function: exp(-0.5 * x^2 / a^2)."""
+    def __init__(self, scale=30.0):
+        super().__init__()
+        self.scale = scale
+
+    def forward(self, x):
+        return torch.exp(-0.5 * (x * self.scale) ** 2)
+
+
+class WireActivation(nn.Module):
+    """Wavelet Implicit REpresentation (WIRE) activation."""
+    def __init__(self, sigma=10.0, omega=20.0):
+        super().__init__()
+        self.sigma = sigma
+        self.omega = omega
+
+    def forward(self, x):
+        return torch.exp(-0.5 * (x * self.sigma) ** 2) * torch.sin(self.omega * x)
+
+
+class FinerActivation(nn.Module):
+    """FINER activation: variable-periodic activations."""
+    def __init__(self, omega0=40.0, omega_hidden=40.0, hidden_omega=40.0):
+        super().__init__()
+        self.omega0 = omega0
+        self.omega_hidden = omega_hidden
+        self.hidden_omega = hidden_omega
+
+    def forward(self, x):
+        return torch.sin(self.omega0 * x)
+
+
+class FourierFeatures(nn.Module):
+    """Fourier Feature encoding (Gaussian Fourier Features)."""
+    def __init__(self, in_dim=2, num_frequencies=256, sigma=10.0):
+        super().__init__()
+        self.B = nn.Parameter(
+            torch.randn(in_dim, num_frequencies) * sigma,
+            requires_grad=False
+        )
+        self.num_frequencies = num_frequencies
+
+    def forward(self, x):
+        # x: (..., in_dim) -> (..., 2 * num_frequencies)
+        x_proj = 2 * math.pi * x @ self.B
+        return torch.cat([torch.cos(x_proj), torch.sin(x_proj)], dim=-1)
+
+
+class INRBase(nn.Module):
+    """Base class for INR models with coordinate normalization."""
+    def __init__(self, in_dim=2, out_dim=3):
+        super().__init__()
+        self.in_dim = in_dim
+        self.out_dim = out_dim
+
+    def set_image(self, img):
+        """Store image dimensions for coordinate mapping."""
+        if img.dim() == 3:
+            C, H, W = img.shape
+        else:
+            H, W = img.shape[:2]
+            C = img.shape[2] if img.dim() == 3 else 1
+        self.img_h = H
+        self.img_w = W
+        self.out_dim = C
+
+    def coords(self, img_h, img_w, device):
+        """Generate normalized coordinates in [-1, 1]."""
+        x = torch.linspace(-1, 1, img_w, device=device)
+        y = torch.linspace(-1, 1, img_h, device=device)
+        yy, xx = torch.meshgrid(y, x, indexing='ij')
+        coords = torch.stack([xx, yy], dim=-1).reshape(-1, 2)
+        return coords
+
+    def forward(self, x):
+        raise NotImplementedError
+
+
+class ReLU_MLP(INRBase):
+    """Vanilla ReLU MLP for INR representation."""
+    def __init__(self, hidden_dim=300, num_layers=5, out_dim=3):
+        super().__init__(in_dim=2, out_dim=out_dim)
+        layers = []
+        # Input: 2 coords -> hidden_dim
+        layers.append(nn.Linear(2, hidden_dim))
+        layers.append(nn.ReLU())
+        # Hidden layers
+        for _ in range(num_layers - 3):
+            layers.append(nn.Linear(hidden_dim, hidden_dim))
+            layers.append(nn.ReLU())
+        # Output: hidden_dim -> out_dim
+        layers.append(nn.Linear(hidden_dim, out_dim))
+        self.net = nn.Sequential(*layers)
+
+    def forward(self, x):
+        return self.net(x)
+
+
+class ReLU_FFN(INRBase):
+    """ReLU MLP with Fourier Feature encoding."""
+    def __init__(self, num_frequencies=256, hidden_dim=256, sigma=10.0, out_dim=3):
+        super().__init__(in_dim=2, out_dim=out_dim)
+        self.encoding = FourierFeatures(in_dim=2, num_frequencies=num_frequencies, sigma=sigma)
+        encoded_dim = 2 * num_frequencies
+        layers = []
+        # Input: encoded coords -> hidden_dim
+        layers.append(nn.Linear(encoded_dim, hidden_dim))
+        layers.append(nn.ReLU())
+        # Hidden layers (total 4 layers including input and output)
+        for _ in range(4 - 3):
+            layers.append(nn.Linear(hidden_dim, hidden_dim))
+            layers.append(nn.ReLU())
+        # Output: hidden_dim -> out_dim
+        layers.append(nn.Linear(hidden_dim, out_dim))
+        self.net = nn.Sequential(*layers)
+
+    def forward(self, x):
+        x_enc = self.encoding(x)
+        return self.net(x_enc)
+
+
+class Gaussian_MLP(INRBase):
+    """MLP with Gaussian activation functions."""
+    def __init__(self, hidden_dim=300, num_layers=5, scale=30.0, out_dim=3):
+        super().__init__(in_dim=2, out_dim=out_dim)
+        layers = []
+        # Input: 2 coords -> hidden_dim
+        layers.append(nn.Linear(2, hidden_dim))
+        layers.append(Gaussian(scale=scale))
+        # Hidden layers
+        for _ in range(num_layers - 3):
+            layers.append(nn.Linear(hidden_dim, hidden_dim))
+            layers.append(Gaussian(scale=scale))
+        # Output: hidden_dim -> out_dim
+        layers.append(nn.Linear(hidden_dim, out_dim))
+        self.net = nn.Sequential(*layers)
+
+    def forward(self, x):
+        return self.net(x)
+
+
+class SIREN(INRBase):
+    """Sinusoidal Representation Network."""
+    def __init__(self, hidden_dim=300, num_layers=5, omega0=40.0, omega_hidden=40.0, out_dim=3):
+        super().__init__(in_dim=2, out_dim=out_dim)
+        layers = []
+        # First layer with special initialization (for SIREN)
+        layers.append(nn.Linear(2, hidden_dim))
+        self._init_first_layer(layers[-1], omega0)
+        layers.append(Sin())
+        # Hidden layers
+        for _ in range(num_layers - 3):
+            layers.append(nn.Linear(hidden_dim, hidden_dim))
+            self._init_hidden_layer(layers[-1], omega_hidden)
+            layers.append(Sin())
+        # Output: hidden_dim -> out_dim
+        layers.append(nn.Linear(hidden_dim, out_dim))
+        self.net = nn.Sequential(*layers)
+
+    def _init_first_layer(self, layer, omega0):
+        nn.init.uniform_(layer.weight, -1/omega0, 1/omega0)
+        nn.init.uniform_(layer.bias, -1/omega0, 1/omega0)
+
+    def _init_hidden_layer(self, layer, omega_hidden):
+        nn.init.uniform_(layer.weight, -math.sqrt(6/math.pi)/omega_hidden, math.sqrt(6/math.pi)/omega_hidden)
+        nn.init.uniform_(layer.bias, -1/math.sqrt(omega_hidden), 1/math.sqrt(omega_hidden))
+
+    def forward(self, x):
+        return self.net(x)
+
+
+class Gaussian_FFN(INRBase):
+    """Gaussian MLP with Fourier Feature encoding."""
+    def __init__(self, num_frequencies=256, hidden_dim=256, sigma_enc=10.0, scale=30.0, out_dim=3):
+        super().__init__(in_dim=2, out_dim=out_dim)
+        self.encoding = FourierFeatures(in_dim=2, num_frequencies=num_frequencies, sigma=sigma_enc)
+        encoded_dim = 2 * num_frequencies
+        layers = []
+        layers.append(nn.Linear(encoded_dim, hidden_dim))
+        layers.append(Gaussian(scale=scale))
+        for _ in range(4 - 3):
+            layers.append(nn.Linear(hidden_dim, hidden_dim))
+            layers.append(Gaussian(scale=scale))
+        layers.append(nn.Linear(hidden_dim, out_dim))
+        self.net = nn.Sequential(*layers)
+
+    def forward(self, x):
+        x_enc = self.encoding(x)
+        return self.net(x_enc)
+
+
+class WIRE(INRBase):
+    """Wavelet Implicit Neural Representation."""
+    def __init__(self, hidden_dim=300, num_layers=5, sigma=10.0, omega=20.0, out_dim=3):
+        super().__init__(in_dim=2, out_dim=out_dim)
+        layers = []
+        layers.append(nn.Linear(2, hidden_dim))
+        layers.append(WireActivation(sigma=sigma, omega=omega))
+        for _ in range(num_layers - 3):
+            layers.append(nn.Linear(hidden_dim, hidden_dim))
+            layers.append(WireActivation(sigma=sigma, omega=omega))
+        layers.append(nn.Linear(hidden_dim, out_dim))
+        self.net = nn.Sequential(*layers)
+
+    def forward(self, x):
+        return self.net(x)
+
+
+class FINER(INRBase):
+    """Frequency-Informed Neural Representation."""
+    def __init__(self, hidden_dim=300, num_layers=5, omega0=40.0, omega_hidden=40.0, out_dim=3):
+        super().__init__(in_dim=2, out_dim=out_dim)
+        layers = []
+        layers.append(nn.Linear(2, hidden_dim))
+        self._init_layer(layers[-1], omega0)
+        layers.append(Sin())
+        for _ in range(num_layers - 3):
+            layers.append(nn.Linear(hidden_dim, hidden_dim))
+            self._init_layer(layers[-1], omega_hidden)
+            layers.append(Sin())
+        layers.append(nn.Linear(hidden_dim, out_dim))
+        self.net = nn.Sequential(*layers)
+
+    def _init_layer(self, layer, omega):
+        nn.init.uniform_(layer.weight, -math.sqrt(6/math.pi)/omega, math.sqrt(6/math.pi)/omega)
+        nn.init.uniform_(layer.bias, -math.sqrt(6/math.pi)/omega, math.sqrt(6/math.pi)/omega)
+
+    def forward(self, x):
+        return self.net(x)
+
+
+# Registry of available architectures
+ARCHITECTURES = {
+    'relu_mlp': ReLU_MLP,
+    'relu_ffn': ReLU_FFN,
+    'gaussian_mlp': Gaussian_MLP,
+    'gaussian_ffn': Gaussian_FFN,
+    'siren': SIREN,
+    'wire': WIRE,
+    'finer': FINER,
+}
+
+
+def create_model(name, **kwargs):
+    """Factory function to create INR models."""
+    if name not in ARCHITECTURES:
+        raise ValueError(f"Unknown architecture: {name}. Available: {list(ARCHITECTURES.keys())}")
+    return ARCHITECTURES[name](**kwargs)
