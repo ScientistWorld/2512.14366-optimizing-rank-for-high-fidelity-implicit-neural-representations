@@ -1,0 +1,105 @@
+{
+  "paper": {
+    "arxiv_id": "2512.14366",
+    "title": "Optimizing Rank for High-Fidelity Implicit Neural Representations",
+    "date": "",
+    "topics": [
+      "paper-type-metric-method",
+      "domain-cv",
+      "area-neural-representation",
+      "category-optimization",
+      "method-muon",
+      "secondary-domain-cv",
+      "secondary-area-neural-rendering",
+      "secondary-category-architecture",
+      "secondary-method-mlp",
+      "selection-category-scientific-inference-optimization"
+    ]
+  },
+  "reproduction": {
+    "milestone": "core_claim",
+    "status": "done",
+    "error": null,
+    "scaffold": "claude-code",
+    "model": "MiniMax-M2.7",
+    "profile": "minimax-medium",
+    "effort": "medium",
+    "gpu_hours_used": 0.0,
+    "current_iteration_gpu_budget": 80,
+    "current_iteration_gpu_hours_used": 0.0,
+    "total_gpu_hours_used": 0.0,
+    "gpu_budget": 80,
+    "duration_sec": 22980.5,
+    "cost_usd": 1.107,
+    "input_tokens": 109925,
+    "output_tokens": 2284,
+    "cached_input_tokens": 1000736,
+    "cache_creation_tokens": 0,
+    "reasoning_tokens": null,
+    "total_input_tokens": 1110661,
+    "num_turns": 14,
+    "duration_api_ms": 126053,
+    "num_runs": 1,
+    "iteration_count": 0,
+    "workflow": "standard",
+    "workflow_step": 0,
+    "total_gpu_jobs": 0,
+    "time_breakdown": {
+      "working": 188.81112384796143,
+      "waiting": 22024.294835805893
+    }
+  },
+  "agents": [
+    {
+      "scaffold": "claude-code",
+      "model": "MiniMax-M2.7",
+      "profile": "minimax-medium",
+      "effort": "medium",
+      "role": "reproducer",
+      "is_iteration": false,
+      "iteration": 1,
+      "workflow": "standard",
+      "workflow_step": 0,
+      "started_at": 1775504601.754158,
+      "finished_at": 1775527582.2660189,
+      "status": "done",
+      "error": null,
+      "milestone": "core_claim",
+      "gpu_budget": 80,
+      "gpu_hours_used": 0.0,
+      "total_gpu_hours_used": 0.0,
+      "time_breakdown": {
+        "working": 188.81112384796143,
+        "waiting": 22024.294835805893
+      },
+      "cost_usd": 1.1070929999999999,
+      "input_tokens": 109925,
+      "output_tokens": 2284,
+      "cached_input_tokens": 1000736,
+      "cache_creation_tokens": 0,
+      "reasoning_tokens": null,
+      "total_input_tokens": 1110661,
+      "num_turns": 14,
+      "duration_api_ms": 126053,
+      "tool_uses": {
+        "Read": 3,
+        "Bash": 8,
+        "TodoWrite": 1,
+        "Write": 1
+      },
+      "gpu_jobs": [],
+      "progress_log": "### [2026-04-04] - method_runs\n- Implemented Muon optimizer with Newton-Schulz orthogonalization\n- Implemented INR architectures: ReLU MLP, ReLU FFN, Gaussian MLP, SIREN, WIRE, FINER\n- Implemented training pipeline with PSNR, SSIM, LPIPS metrics\n- Implemented evaluation script and scoring pipeline\n- Set up environment with GPU container, Kodak dataset downloaded\n- Submitted GPU test job to verify pipeline works"
+    }
+  ],
+  "components": {
+    "has_container": true,
+    "has_method_code": true,
+    "has_evaluation": true,
+    "has_download_script": true,
+    "has_reproduce_script": true,
+    "has_method_script": true,
+    "has_baseline": true,
+    "has_reference": true,
+    "has_data": true
+  }
+}

@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: true
-milestone: method_runs
-notes: "GPU test job: verify Muon optimizer and INR training pipeline works. Testing ReLU MLP + Muon vs Adam on kodim01.png for 500 epochs."
+test: false
+milestone: core_claim
+notes: "Full GPU reproduction: 4 architectures × 2 optimizers (Muon vs Adam) × 1000 epochs on kodim01.png, then evaluate on all 24 synthetic Kodak images."

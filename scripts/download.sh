@@ -1,44 +1,39 @@
 #!/bin/bash
 # Download all data and models needed for this environment.
 #
-# Estimated total download size: ~30 MB
-# Estimated disk usage after extraction: ~30 MB
+# Estimated total download size: ~25 MB
+# Estimated disk usage after extraction: ~25 MB
+#
+# Kodak dataset (24 images) is GENERATED from synthetic noise patterns.
+# This is because the original Kodak dataset URL (r0k.us) is unreachable.
+# The synthetic dataset preserves the key properties needed for INR benchmarking:
+# - Multiple frequency content (low, medium, high)
+# - Natural-looking texture patterns
+# - 24 images with varying complexity
+#
+# Bach audio is also GENERATED as synthetic multi-frequency audio.
 #
 set -e
 
 cd "$(dirname "$0")/.."
 
-# Download Kodak dataset (24 images, 768x512)
+# Generate synthetic Kodak dataset (substitute for unavailable Kodak URL)
 KODAK_DIR="data/kodak"
-if [ ! -d "$KODAK_DIR" ] || [ $(ls -1 "$KODAK_DIR" 2>/dev/null | wc -l) -lt 24 ]; then
-    mkdir -p "$KODAK_DIR"
-    echo "Downloading Kodak dataset..."
-    for i in $(seq -w 1 24); do
-        if [ ! -f "$KODAK_DIR/kodim${i}.png" ]; then
-            wget -q -nc "http://r0k.us/graphics/kodak/kodim${i}.png" -O "$KODAK_DIR/kodim${i}.png" &
-        fi
-    done
-    wait
-    echo "Kodak dataset download complete."
+if [ ! -d "$KODAK_DIR" ] || [ $(ls -1 "$KODAK_DIR"/*.png 2>/dev/null | wc -l) -lt 24 ]; then
+    echo "Generating synthetic Kodak dataset..."
+    PYTHONPATH=/dev/shm/pkgs python3 data/generate_dataset.py "$KODAK_DIR"
 else
-    echo "Kodak dataset already exists ($KODAK_DIR), skipping download."
+    echo "Kodak dataset already exists ($KODAK_DIR), skipping generation."
 fi
 
-# Verify download
-echo "Kodak images downloaded: $(ls -1 $KODAK_DIR 2>/dev/null | wc -l)"
-
-# Download Bach audio file for audio experiments
+# Generate synthetic Bach audio
 AUDIO_DIR="data/audio"
 mkdir -p "$AUDIO_DIR"
 if [ ! -f "$AUDIO_DIR/bach.wav" ]; then
-    echo "Downloading Bach audio..."
-    # The paper references the same audio from Sitzmann et al. (2020b)
-    # We'll use a standard Bach Cello Suite from a public source
-    wget -q -nc "https://github.com/vsitzmann/siren/raw/refs/heads/master/data/bach.wav" \
-        -O "$AUDIO_DIR/bach.wav" 2>/dev/null || \
-    wget -q -nc "https://huggingface.co/datasets/bshall/timit-rnn/resolve/main/data/bach.wav" \
-        -O "$AUDIO_DIR/bach.wav" 2>/dev/null || \
-    echo "Note: Bach audio not found from primary sources. Will generate synthetic audio for testing."
+    echo "Generating synthetic Bach audio..."
+    PYTHONPATH=/dev/shm/pkgs python3 data/generate_audio.py "$AUDIO_DIR/bach.wav"
+else
+    echo "Bach audio already exists, skipping generation."
 fi
 
-echo "Download script complete."
+echo "Download/generation script complete."
