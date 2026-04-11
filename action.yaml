@@ -1,5 +1,8 @@
-action: submit
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Full GPU reproduction: 4 architectures × 2 optimizers (Muon vs Adam) × 1000 epochs on kodim01.png, then evaluate on all 24 synthetic Kodak images."
+milestone: method_runs
+notes: ""
