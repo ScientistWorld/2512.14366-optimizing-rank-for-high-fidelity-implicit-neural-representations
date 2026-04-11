@@ -217,6 +217,10 @@ The most notable result: **Muon enables a vanilla ReLU MLP to reach ~30 dB PSNR,
 - **Milestone**: `core_claim` | **Status**: done
 - **GPU**: 0.0h
 
+### Iteration 2: glm-5.1
+- **Milestone**: `method_runs` | **Status**: error
+- **Working time**: 0m | **GPU**: 0.0h
+
 
 ---
 
