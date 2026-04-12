@@ -229,4 +229,4 @@ The most notable result: **Muon enables a vanilla ReLU MLP to reach ~30 dB PSNR,
 **Current: method_runs**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `method_runs`.
