@@ -68,9 +68,22 @@ def ssim(img1, img2, window_size=11):
 
 class LPIPSMetric:
     """LPIPS perceptual metric wrapper."""
-    def __init__(self, net='vgg', device='cuda'):
+    def __init__(self, net='vgg', device='cuda', weight_path=None):
         self.device = device
-        self.loss_fn = lpips.LPIPS(net=net).to(device)
+        # Use local weights if provided, otherwise let lpips find them automatically
+        if weight_path is None:
+            # Try to find weights in common locations
+            import os
+            candidates = [
+                '/home/user/data/lpips_weights/v0.1',
+                os.path.join(os.path.dirname(__file__), '..', 'data', 'lpips_weights', 'v0.1'),
+            ]
+            for cand in candidates:
+                vgg_path = os.path.join(cand, 'vgg.pth')
+                if os.path.exists(vgg_path):
+                    weight_path = cand
+                    break
+        self.loss_fn = lpips.LPIPS(net=net, model_path=weight_path).to(device)
         self.loss_fn.eval()
 
     def __call__(self, img1, img2):
