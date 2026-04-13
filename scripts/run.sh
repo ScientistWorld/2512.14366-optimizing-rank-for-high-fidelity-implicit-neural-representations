@@ -39,10 +39,10 @@ train_config() {
     )
 
     if [ "$OPT" = "adam" ]; then
-        python -m method.train "${base_args[@]}" \
+        python3 -m method.train "${base_args[@]}" \
             --lr "$BASE_LR" $TRAIN_EXTRA
     else
-        python -m method.train "${base_args[@]}" \
+        python3 -m method.train "${base_args[@]}" \
             --muon_lr "$MUON_LR" --aux_lr "$AUX_LR" $TRAIN_EXTRA
     fi
     echo "=== Done: $label ==="
