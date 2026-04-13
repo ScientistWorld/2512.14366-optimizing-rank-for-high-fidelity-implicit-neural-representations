@@ -14,6 +14,12 @@ From: nvidia/cuda:12.4.0-runtime-ubuntu22.04
     mkdir -p /home/user/data /home/user/checkpoints /home/user/logs
     chmod 755 /home/user
 
+%files
+    # Copy LPIPS pretrained weights into the container's lpips package directory
+    data/lpips_weights/v0.1/alex.pth /usr/local/lib/python3.10/dist-packages/lpips/weights/v0.1/alex.pth
+    data/lpips_weights/v0.1/squeeze.pth /usr/local/lib/python3.10/dist-packages/lpips/weights/v0.1/squeeze.pth
+    data/lpips_weights/v0.1/vgg.pth /usr/local/lib/python3.10/dist-packages/lpips/weights/v0.1/vgg.pth
+
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
