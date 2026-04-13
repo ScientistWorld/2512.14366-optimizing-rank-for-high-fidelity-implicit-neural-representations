@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fixed Muon aux_lr=None bug (train.py param group: lr->aux_lr; optimizer.py uses .get() for lr). Added --no_lpips for fast training. Full 4-config run ~16min, well under 1hr limit."
+notes: "Fixed Muon beta tuple bug (train.py: beta=(0.9,0.999) was Adam-style tuple; Muon expects scalar beta=0.95). Previous bugs fixed: aux_lr param key, --no_lpips. Full 4-config run ~16min, well under 1hr limit."

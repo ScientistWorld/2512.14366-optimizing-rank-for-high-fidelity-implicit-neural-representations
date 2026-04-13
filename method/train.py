@@ -103,8 +103,8 @@ def get_optimizer(model, args):
 
     if args.optimizer == 'muon':
         return Muon([
-            {'params': hidden_param_groups, 'muon_lr': args.muon_lr, 'aux_lr': args.aux_lr, 'beta': (0.9, 0.999)},
-            {'params': aux_param_groups, 'aux_lr': args.aux_lr, 'beta': (0.9, 0.999)},
+            {'params': hidden_param_groups, 'muon_lr': args.muon_lr, 'aux_lr': args.aux_lr, 'beta': 0.95},
+            {'params': aux_param_groups, 'aux_lr': args.aux_lr, 'beta': 0.95},
         ])
     else:
         # Standard Adam
