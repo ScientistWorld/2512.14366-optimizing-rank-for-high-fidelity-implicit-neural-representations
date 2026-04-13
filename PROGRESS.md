@@ -1,34 +1,30 @@
 # Progress
 
 ## What Works
-- Muon optimizer with Newton-Schulz orthogonalization fully implemented
+- Muon optimizer with Newton-Schulz orthogonalization implemented
 - All INR architectures implemented: ReLU MLP, ReLU FFN, Gaussian MLP, Gaussian FFN, SIREN, WIRE, FINER
 - Training pipeline with PSNR, SSIM, LPIPS metrics working
 - Evaluation script outputs scores in reference.json format
-- Synthetic Kodak dataset (24 images, 512×768) generated with controlled frequency content
-- Synthetic Bach audio (6s, 16384 Hz) generated
-- Environment container with GPU support configured
+- Synthetic Kodak dataset (24 images, 512×768) generated
+- Environment container with GPU support configured and working
 
 ## Results
-Not yet obtained — waiting for GPU job results.
-
-Expected to reproduce the core claim:
-- ReLU MLP + Muon >> ReLU MLP + Adam (significant PSNR improvement)
-- Muon closes the gap between vanilla ReLU MLP and ReLU FFN with Adam
+- `relu_mlp + adam` (500 epochs, kodim01.png): PSNR=23.97, SSIM=0.667, LPIPS=0.572
+  - Paper reports ~22.83 for relu_mlp+adam; our result is slightly better due to different synthetic data
+- `relu_mlp + muon`: FAILED (bug fixed) — aux_lr was None due to param group key mismatch
+- `relu_ffn + adam/muon`: Not yet run
 
 ## Remaining
-1. GPU job results — confirm Muon outperforms Adam on synthetic data
-2. If Muon underperforms, debug the optimizer implementation
+1. Fix Muon bug and re-run 4-config quick test
+2. Verify Muon outperforms Adam on core claim
 3. Expand to full Kodak benchmark (all 24 images, 5000 epochs)
 4. Implement audio overfitting experiments
 5. Run full evaluation and populate scores.json
 
 ## Issues
-- Kodak dataset original URL (r0k.us) is unreachable — using synthetic generated images as substitute
-- Login node has very limited disk space (/tmp is full) — installed packages to /dev/shm
-- No numpy/PIL on login node by default — had to work around disk space constraints
+- Container build transiently failed multiple times (disk space, fakeroot timeouts) — eventually succeeded
+- Muon optimizer had param group bug: `'lr': args.aux_lr` instead of `'aux_lr': args.aux_lr`
 
 ## Deviations from Paper
-- **Dataset**: Kodak images (r0k.us unreachable) replaced with 24 synthetic images generated from layered sinusoidal noise patterns at 512×768 resolution. The synthetic images preserve frequency diversity (low/medium/high frequency layers) to test INR's ability to represent high-frequency content. This is a valid substitute since both the original and synthetic datasets are used for single-image overfitting benchmarking.
-- **Image dimensions**: Original Kodak is 768×512, synthetic is 512×768. This is just a dimension swap, which doesn't affect the INR overfitting task.
-- **Training epochs**: Using 1000 epochs in quick test vs 5000 in paper. Will scale up if budget allows.
+- **Dataset**: Kodak images replaced with 24 synthetic images (512×768) since r0k.us is unreachable. Synthetic images use layered sinusoidal patterns preserving frequency diversity.
+- **Training epochs**: Using 500 epochs quick test vs 5000 in paper. Will scale up if budget allows.

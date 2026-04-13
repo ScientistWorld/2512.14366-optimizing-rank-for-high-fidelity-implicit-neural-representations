@@ -60,7 +60,7 @@ class Muon(Optimizer):
 
         for group in self.param_groups:
             beta1, beta2 = group['beta']
-            lr = group['lr']
+            lr = group.get('lr', group.get('aux_lr', 1e-3))
             muon_lr = group.get('muon_lr', lr)
             aux_lr = group.get('aux_lr', lr)
             num_steps = group.get('num_steps', 5)

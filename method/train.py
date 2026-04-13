@@ -62,6 +62,8 @@ def parse_args():
                         help='Device')
     parser.add_argument('--eval_every', type=int, default=500,
                         help='Evaluate every N epochs')
+    parser.add_argument('--no_lpips', action='store_true',
+                        help='Skip LPIPS metric during training (faster)')
     parser.add_argument('--seed', type=int, default=42,
                         help='Random seed')
     return parser.parse_args()
@@ -102,7 +104,7 @@ def get_optimizer(model, args):
     if args.optimizer == 'muon':
         return Muon([
             {'params': hidden_param_groups, 'muon_lr': args.muon_lr, 'aux_lr': args.aux_lr, 'beta': (0.9, 0.999)},
-            {'params': aux_param_groups, 'lr': args.aux_lr, 'beta': (0.9, 0.999)},
+            {'params': aux_param_groups, 'aux_lr': args.aux_lr, 'beta': (0.9, 0.999)},
         ])
     else:
         # Standard Adam
@@ -188,8 +190,8 @@ def main():
     steps_per_epoch = (coords.shape[0] + args.batch_size - 1) // args.batch_size
     scheduler = get_scheduler(optimizer, args, steps_per_epoch)
 
-    # LPIPS metric
-    lpips_metric = LPIPSMetric(device=device)
+    # LPIPS metric (skip if --no_lpips for faster training)
+    lpips_metric = None if getattr(args, 'no_lpips', False) else LPIPSMetric(device=device)
 
     # Training loop
     os.makedirs(args.output_dir, exist_ok=True)
@@ -223,14 +225,15 @@ def main():
                     'args': vars(args),
                 }, ckpt_path)
 
+            lpips_str = f"LPIPS={metrics.get('lpips', float('nan')):.4f}" if lpips_metric else "LPIPS=N/A"
             print(f"\nEpoch {epoch+1}: loss={train_loss:.6f}, PSNR={metrics['psnr']:.2f}, "
-                  f"SSIM={metrics['ssim']:.4f}, LPIPS={metrics['lpips']:.4f}, "
+                  f"SSIM={metrics['ssim']:.4f}, {lpips_str}, "
                   f"best PSNR={best_psnr:.2f}")
 
     elapsed = time.time() - start_time
     print(f"\nTraining complete in {elapsed:.1f}s")
-    print(f"Best metrics: PSNR={best_metrics['psnr']:.2f}, SSIM={best_metrics['ssim']:.4f}, "
-          f"LPIPS={best_metrics['lpips']:.4f}")
+    lpips_str = f"LPIPS={best_metrics.get('lpips', float('nan')):.4f}" if lpips_metric else "LPIPS=N/A"
+    print(f"Best metrics: PSNR={best_metrics['psnr']:.2f}, SSIM={best_metrics['ssim']:.4f}, {lpips_str}")
 
     # Save final model
     final_path = os.path.join(args.output_dir, f'{args.arch}_{args.optimizer}_final.pt')

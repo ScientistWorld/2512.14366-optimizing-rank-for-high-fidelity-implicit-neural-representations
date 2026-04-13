@@ -45,15 +45,15 @@ for cfg in "${configs[@]}"; do
 
     if [ "$opt" = "adam" ]; then
         if [ "$arch" = "relu_ffn" ]; then
-            python3 -m method.train "${base[@]}" --lr "$lr" --num_frequencies 256 --hidden_dim 256
+            python3 -m method.train "${base[@]}" --lr "$lr" --num_frequencies 256 --hidden_dim 256 --no_lpips
         else
-            python3 -m method.train "${base[@]}" --lr "$lr"
+            python3 -m method.train "${base[@]}" --lr "$lr" --no_lpips
         fi
     else
         if [ "$arch" = "relu_ffn" ]; then
-            python3 -m method.train "${base[@]}" --muon_lr "$muon_lr" --aux_lr "$aux_lr" --num_frequencies 256 --hidden_dim 256
+            python3 -m method.train "${base[@]}" --muon_lr "$muon_lr" --aux_lr "$aux_lr" --num_frequencies 256 --hidden_dim 256 --no_lpips
         else
-            python3 -m method.train "${base[@]}" --muon_lr "$muon_lr" --aux_lr "$aux_lr"
+            python3 -m method.train "${base[@]}" --muon_lr "$muon_lr" --aux_lr "$aux_lr" --no_lpips
         fi
     fi
 

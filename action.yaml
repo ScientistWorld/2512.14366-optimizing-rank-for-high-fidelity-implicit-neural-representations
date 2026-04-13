@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fixed run.sh bug: Muon aux_lr parsing. Previous run showed relu_mlp+adam=23.97dB PSNR. Container works. Re-running full 4 configs."
+notes: "Fixed Muon aux_lr=None bug (train.py param group: lr->aux_lr; optimizer.py uses .get() for lr). Added --no_lpips for fast training. Full 4-config run ~16min, well under 1hr limit."
