@@ -21,8 +21,9 @@ for cfg in "${configs[@]}"; do
     arch="${P[0]}"
     opt="${P[1]}"
     lr="${P[2]}"
-    muon_lr="${P[3]:-}"
-    aux_lr="${P[4]:-}"
+    # For Muon: P[2]=muon_lr, P[3]=aux_lr
+    muon_lr="${P[2]:-}"
+    aux_lr="${P[3]:-}"
 
     echo ""
     echo "=== Training $arch + $opt (500 epochs) ==="
@@ -43,9 +44,17 @@ for cfg in "${configs[@]}"; do
     )
 
     if [ "$opt" = "adam" ]; then
-        python3 -m method.train "${base[@]}" --lr "$lr"
+        if [ "$arch" = "relu_ffn" ]; then
+            python3 -m method.train "${base[@]}" --lr "$lr" --num_frequencies 256 --hidden_dim 256
+        else
+            python3 -m method.train "${base[@]}" --lr "$lr"
+        fi
     else
-        python3 -m method.train "${base[@]}" --muon_lr "$muon_lr" --aux_lr "$aux_lr"
+        if [ "$arch" = "relu_ffn" ]; then
+            python3 -m method.train "${base[@]}" --muon_lr "$muon_lr" --aux_lr "$aux_lr" --num_frequencies 256 --hidden_dim 256
+        else
+            python3 -m method.train "${base[@]}" --muon_lr "$muon_lr" --aux_lr "$aux_lr"
+        fi
     fi
 
     echo "=== Done: $arch + $opt ==="

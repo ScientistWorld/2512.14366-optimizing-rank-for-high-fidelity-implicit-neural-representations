@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "nvidia/cuda:12.4.0-runtime base (cached). Minimal %post (no cuda-toolkit). setup.sh uses uv pip from cu124 index. Removing cuda-toolkit from %post avoids disk space errors."
+notes: "Fixed run.sh bug: Muon aux_lr parsing. Previous run showed relu_mlp+adam=23.97dB PSNR. Container works. Re-running full 4 configs."
