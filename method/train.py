@@ -11,6 +11,9 @@ import sys
 import time
 from tqdm import tqdm
 
+# Add method/ to path so bare imports work when running as `python3 -m method.train`
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from optimizer import Muon
 from inr import create_model
 from metrics import LPIPSMetric, evaluate_image
