@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fixed import path: train.py now adds method/ to sys.path. Running 4 configs (ReLU MLP + FFN x Adam + Muon) for 500 epochs to validate core claim."
+notes: "nvidia/cuda:12.4.0-runtime base (cached). Minimal %post (no cuda-toolkit). setup.sh uses uv pip from cu124 index. Removing cuda-toolkit from %post avoids disk space errors."
