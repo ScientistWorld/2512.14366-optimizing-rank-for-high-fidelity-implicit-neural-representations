@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Quick test: 4 configs (ReLU MLP + FFN × Adam + Muon) for 500 epochs each to validate core claim. Fixed python->python3 in run.sh."
+notes: "Fixed import path: train.py now adds method/ to sys.path. Running 4 configs (ReLU MLP + FFN x Adam + Muon) for 500 epochs to validate core claim."
