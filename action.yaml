@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Full INR reproduction: train 12 (arch × optimizer) configs for 5000 epochs on kodim01, evaluate on all 24 Kodak images. LPIPS weights pre-cached. Fixed container to CUDA 12.4."
+notes: "Quick test: 4 configs (ReLU MLP + FFN × Adam + Muon) for 500 epochs each to validate core claim. Fixed python->python3 in run.sh."

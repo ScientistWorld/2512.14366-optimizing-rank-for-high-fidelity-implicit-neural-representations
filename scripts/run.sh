@@ -1,36 +1,40 @@
 #!/bin/bash
-# GPU job: INR overfitting with Muon vs Adam — full reproduction.
-# Trains 12 (architecture × optimizer) combos for 5000 epochs on kodim01,
-# then evaluates on all 24 Kodak images.
-#
+# GPU job: Test Muon INR with 500 epochs each - quick validation before full run.
+# Tests core claim: ReLU MLP + Muon vs Adam.
 set -e
 
 cd /home/user
 
-echo "=== GPU: Muon INR Full Reproduction ==="
+echo "=== GPU: Muon INR Quick Test ==="
 echo "Start: $(date)"
 
-# Train 12 configs. Each: 5000 epochs kodim01 (512×768), full batch.
-# After all training, evaluate on all 24 Kodak images.
-#
-# env vars for arch-specific config:
-#   ARCH, OPT, BASE_LR, MUON_LR, AUX_LR, EXTRA_ARGS
+# Core claim configs only (4 runs, 500 epochs each = ~30 min total)
+configs=(
+    "relu_mlp:adam:0.003"
+    "relu_mlp:muon:0.1:0.003"
+    "relu_ffn:adam:0.003"
+    "relu_ffn:muon:0.1:0.01"
+)
 
-export TRAIN_EXTRA=""
+for cfg in "${configs[@]}"; do
+    IFS=':' read -ra P <<< "$cfg"
+    arch="${P[0]}"
+    opt="${P[1]}"
+    lr="${P[2]}"
+    muon_lr="${P[3]:-}"
+    aux_lr="${P[4]:-}"
 
-train_config() {
-    local label="$1"
     echo ""
-    echo "=== $label ==="
+    echo "=== Training $arch + $opt (500 epochs) ==="
     echo "Time: $(date)"
 
-    base_args=(
+    base=(
         --image data/kodak/kodim01.png
-        --arch "$ARCH"
-        --optimizer "$OPT"
-        --epochs 5000
+        --arch "$arch"
+        --optimizer "$opt"
+        --epochs 500
         --batch_size 8192
-        --eval_every 500
+        --eval_every 100
         --output_dir checkpoints
         --device cuda
         --seed 42
@@ -38,51 +42,14 @@ train_config() {
         --num_layers 5
     )
 
-    if [ "$OPT" = "adam" ]; then
-        python3 -m method.train "${base_args[@]}" \
-            --lr "$BASE_LR" $TRAIN_EXTRA
+    if [ "$opt" = "adam" ]; then
+        python3 -m method.train "${base[@]}" --lr "$lr"
     else
-        python3 -m method.train "${base_args[@]}" \
-            --muon_lr "$MUON_LR" --aux_lr "$AUX_LR" $TRAIN_EXTRA
+        python3 -m method.train "${base[@]}" --muon_lr "$muon_lr" --aux_lr "$aux_lr"
     fi
-    echo "=== Done: $label ==="
-}
 
-# ReLU MLP + Adam
-ARCH=relu_mlp; OPT=adam; BASE_LR=0.003; TRAIN_EXTRA=""; train_config "relu_mlp + Adam"
-
-# ReLU MLP + Muon
-ARCH=relu_mlp; OPT=muon; BASE_LR=0.003; MUON_LR=0.1; AUX_LR=0.003; TRAIN_EXTRA=""; train_config "relu_mlp + Muon"
-
-# ReLU FFN + Adam
-ARCH=relu_ffn; OPT=adam; BASE_LR=0.003; TRAIN_EXTRA="--num_frequencies 256 --sigma 10.0"; train_config "relu_ffn + Adam"
-
-# ReLU FFN + Muon
-ARCH=relu_ffn; OPT=muon; BASE_LR=0.003; MUON_LR=0.1; AUX_LR=0.01; TRAIN_EXTRA="--num_frequencies 256 --sigma 10.0"; train_config "relu_ffn + Muon"
-
-# SIREN + Adam
-ARCH=siren; OPT=adam; BASE_LR=0.001; TRAIN_EXTRA="--omega0 40.0 --omega_hidden 40.0"; train_config "SIREN + Adam"
-
-# SIREN + Muon
-ARCH=siren; OPT=muon; BASE_LR=0.001; MUON_LR=0.003; AUX_LR=0.001; TRAIN_EXTRA="--omega0 40.0 --omega_hidden 40.0"; train_config "SIREN + Muon"
-
-# Gaussian MLP + Adam
-ARCH=gaussian_mlp; OPT=adam; BASE_LR=0.003; TRAIN_EXTRA="--scale 30.0"; train_config "Gaussian MLP + Adam"
-
-# Gaussian MLP + Muon
-ARCH=gaussian_mlp; OPT=muon; BASE_LR=0.003; MUON_LR=0.1; AUX_LR=0.003; TRAIN_EXTRA="--scale 30.0"; train_config "Gaussian MLP + Muon"
-
-# WIRE + Adam
-ARCH=wire; OPT=adam; BASE_LR=0.003; TRAIN_EXTRA="--sigma_wire 10.0 --omega_wire 20.0"; train_config "WIRE + Adam"
-
-# WIRE + Muon
-ARCH=wire; OPT=muon; BASE_LR=0.003; MUON_LR=0.01; AUX_LR=0.0003; TRAIN_EXTRA="--sigma_wire 10.0 --omega_wire 20.0"; train_config "WIRE + Muon"
-
-# FINER + Adam
-ARCH=finer; OPT=adam; BASE_LR=0.001; TRAIN_EXTRA="--omega0 40.0 --omega_hidden 40.0"; train_config "FINER + Adam"
-
-# FINER + Muon
-ARCH=finer; OPT=muon; BASE_LR=0.001; MUON_LR=0.001; AUX_LR=0.003; TRAIN_EXTRA="--omega0 40.0 --omega_hidden 40.0"; train_config "FINER + Muon"
+    echo "=== Done: $arch + $opt ==="
+done
 
 echo ""
 echo "Training complete. Evaluating on all 24 Kodak images..."
