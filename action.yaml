@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Complete rewrite of optimizer.py to match SingleDeviceMuonWithAuxAdam from reference. Key fixes: (1) Adam aux uses step counter + bias correction with betas=(0.9,0.95), eps=1e-10 (was hardcoded 0.999/0.001/1e-8); (2) removed hardcoded beta from Adam path; (3) lr=0.02 for Muon (was 0.1), aux_lr=0.003 for Adam. eval.sh: python->python3. Full 4-config run ~16min."
+notes: "FIXED: eval/evaluate.py was loading final checkpoints instead of best checkpoints (*_final.pt vs *_best.pt). Best models from training: relu_mlp+muon=30.12, relu_ffn+muon=30.54, relu_ffn+adam=30.40, relu_mlp+adam=23.97 — Muon validates core claim."

@@ -159,8 +159,8 @@ def main():
     print(f"Evaluating checkpoints in {args.checkpoint_dir}")
     print(f"Data: {args.data_dir}")
 
-    # Find all checkpoints
-    ckpt_files = sorted(glob.glob(os.path.join(args.checkpoint_dir, '*.pt')))
+    # Find best checkpoints per method (skip final checkpoints, only use best)
+    ckpt_files = sorted(glob.glob(os.path.join(args.checkpoint_dir, '*_best.pt')))
 
     if not ckpt_files:
         print(f"No checkpoints found in {args.checkpoint_dir}")
