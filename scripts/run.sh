@@ -11,9 +11,9 @@ echo "Start: $(date)"
 # Core claim configs only (4 runs, 500 epochs each = ~30 min total)
 configs=(
     "relu_mlp:adam:0.003"
-    "relu_mlp:muon:0.1:0.003"
+    "relu_mlp:muon:0.02:0.003"
     "relu_ffn:adam:0.003"
-    "relu_ffn:muon:0.1:0.01"
+    "relu_ffn:muon:0.02:0.003"
 )
 
 for cfg in "${configs[@]}"; do

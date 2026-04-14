@@ -17,7 +17,7 @@ CHECKPOINT_DIR="${1:-checkpoints}"
 DATA_DIR="${2:-data/kodak}"
 OUTPUT="${3:-scoring/scores.json}"
 
-python -m eval.evaluate \
+python3 -m eval.evaluate \
     --checkpoint_dir "$CHECKPOINT_DIR" \
     --data_dir "$DATA_DIR" \
     --output "$OUTPUT" \

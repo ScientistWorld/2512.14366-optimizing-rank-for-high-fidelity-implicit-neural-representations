@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fixed Muon beta tuple bug (train.py: beta=(0.9,0.999) was Adam-style tuple; Muon expects scalar beta=0.95). Previous bugs fixed: aux_lr param key, --no_lpips. Full 4-config run ~16min, well under 1hr limit."
+notes: "Complete rewrite of optimizer.py to match SingleDeviceMuonWithAuxAdam from reference. Key fixes: (1) Adam aux uses step counter + bias correction with betas=(0.9,0.95), eps=1e-10 (was hardcoded 0.999/0.001/1e-8); (2) removed hardcoded beta from Adam path; (3) lr=0.02 for Muon (was 0.1), aux_lr=0.003 for Adam. eval.sh: python->python3. Full 4-config run ~16min."

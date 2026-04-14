@@ -1,10 +1,9 @@
 """
 Muon optimizer: Orthogonalizing optimizer for INR training.
-Based on: https://kellerjordan.github.io/posts/muon/
-Implements the correct Muon algorithm from the reference implementation.
+Based on: https://github.com/KellerJordan/Muon
+Implements SingleDeviceMuonWithAuxAdam from the reference.
 """
 import torch
-import torch.nn as nn
 from torch.optim.optimizer import Optimizer
 
 
@@ -28,38 +27,52 @@ def zeropower_via_newtonschulz5(G, steps=5):
     return X.float()
 
 
-def muon_update(grad, momentum, lr=0.1, beta=0.95, ns_steps=5, nesterov=True):
+def muon_update(grad, momentum, beta=0.95, ns_steps=5, nesterov=True):
     """
     Muon update for a single 2D parameter matrix.
-    1. Update momentum: m = lerp(grad, m, beta)
+    1. Update momentum: m = lerp(m, grad, 1-beta)  [SGD momentum]
     2. Nesterov direction: update = lerp(grad, m, beta) if nesterov else m
     3. Orthogonalize via Newton-Schulz
     4. Scale by aspect ratio
-    5. Apply update: W -= lr * orthogonalized
     """
     momentum.lerp_(grad, 1 - beta)
     update = grad.lerp_(momentum, beta) if nesterov else momentum
     if update.ndim == 4:
         update = update.view(len(update), -1)
     update = zeropower_via_newtonschulz5(update, steps=ns_steps)
-    # Scale by aspect ratio: larger dim gets larger norm contribution
     update *= max(1, update.size(-2) / update.size(-1))**0.5
     return update
 
 
+def adam_update(grad, buf1, buf2, step, betas, eps):
+    """Adam update with bias correction using step counter."""
+    buf1.lerp_(grad, 1 - betas[0])
+    buf2.lerp_(grad.square(), 1 - betas[1])
+    buf1c = buf1 / (1 - betas[0]**step)
+    buf2c = buf2 / (1 - betas[1]**step)
+    return buf1c / (buf2c.sqrt() + eps)
+
+
 class Muon(Optimizer):
     """
-    Muon optimizer: Combines Nesterov SGD momentum with Newton-Schulz orthogonalization.
+    Muon optimizer matching SingleDeviceMuonWithAuxAdam from:
+    https://github.com/KellerJordan/Muon
 
-    For hidden-layer weight matrices (2D), it applies orthogonalized updates.
-    For all other parameters (biases, embeddings, 1D weights), it uses standard Adam.
+    Two param groups:
+    - Muon group (is_2d=True params): Nesterov SGD momentum + Newton-Schulz orthogonalization
+    - Adam group (is_2d=False params): Standard AdamW
+
+    The optimizer state tracks step counts for bias correction in Adam.
     """
-    def __init__(self, params, lr=1e-3, muon_lr=None, aux_lr=None,
-                 beta=0.95, nesterov=True, ns_steps=5, weight_decay=0.0):
-        defaults = dict(lr=lr, muon_lr=muon_lr, aux_lr=aux_lr,
-                        beta=beta, nesterov=nesterov, ns_steps=ns_steps,
-                        weight_decay=weight_decay)
-        super().__init__(params, defaults)
+    def __init__(self, param_groups, lr=0.02, weight_decay=0.0,
+                 beta=0.95, nesterov=True, ns_steps=5,
+                 adam_betas=(0.9, 0.95), adam_eps=1e-10):
+        defaults = dict(
+            lr=lr, weight_decay=weight_decay, beta=beta,
+            nesterov=nesterov, ns_steps=ns_steps,
+            adam_betas=adam_betas, adam_eps=adam_eps,
+        )
+        super().__init__(param_groups, defaults)
 
     def step(self, closure=None):
         loss = None
@@ -68,52 +81,58 @@ class Muon(Optimizer):
 
         for group in self.param_groups:
             lr = group['lr']
-            muon_lr = group.get('muon_lr', lr)
-            aux_lr = group.get('aux_lr', lr)
-            beta = group.get('beta', 0.95)
-            nesterov = group.get('nesterov', True)
-            ns_steps = group.get('ns_steps', 5)
-            weight_decay = group.get('weight_decay', 0.0)
+            weight_decay = group['weight_decay']
+            beta = group['beta']
+            nesterov = group['nesterov']
+            ns_steps = group['ns_steps']
+            adam_betas = group['adam_betas']
+            adam_eps = group['adam_eps']
 
             for param in group['params']:
                 if param.grad is None:
                     continue
 
                 grad = param.grad
-                is_2d = grad.dim() == 2 and param.shape[0] > 1 and param.shape[1] > 1
-
                 state = self.state[param]
-                if len(state) == 0:
-                    state['momentum'] = torch.zeros_like(param)
+
+                # Determine if this param uses Muon or Adam
+                is_2d = (grad.dim() == 2 and param.shape[0] > 1 and param.shape[1] > 1)
 
                 if is_2d:
-                    # Muon: SGD momentum + Newton-Schulz orthogonalization
+                    # Muon path: SGD momentum + Newton-Schulz orthogonalization
+                    if len(state) == 0:
+                        state['momentum'] = torch.zeros_like(param)
+
                     momentum = state['momentum']
                     update = muon_update(
-                        grad, momentum, lr=muon_lr, beta=beta,
+                        grad, momentum, beta=beta,
                         ns_steps=ns_steps, nesterov=nesterov
                     )
-                    # Weight decay
+                    # Weight decay (AdamW-style: multiply param)
                     if weight_decay != 0:
                         param.data.mul_(1 - lr * weight_decay)
-                    param.data.add_(update, alpha=-muon_lr)
+                    # Apply update
+                    param.data.add_(update, alpha=-lr)
                 else:
-                    # Adam for biases, embeddings, etc.
-                    if 'exp_avg' not in state:
+                    # Adam path: for biases, 1D params, etc.
+                    if len(state) == 0:
                         state['exp_avg'] = torch.zeros_like(param)
                         state['exp_avg_sq'] = torch.zeros_like(param)
-                    exp_avg = state['exp_avg']
-                    exp_avg_sq = state['exp_avg_sq']
+                        state['step'] = 0
 
-                    # Adam bias correction
-                    exp_avg.mul_(beta).add_(grad, alpha=1 - beta)
-                    exp_avg_sq.mul_(0.999).addcmul_(grad, grad, value=0.001)
-                    bias_correct1 = 1 - beta
-                    bias_correct2 = 1 - 0.001
-                    denom = (exp_avg_sq / bias_correct2).sqrt().add_(1e-8)
-                    step = (exp_avg / bias_correct1) / denom
+                    state['step'] += 1
+                    update = adam_update(
+                        grad,
+                        state['exp_avg'],
+                        state['exp_avg_sq'],
+                        state['step'],
+                        adam_betas,
+                        adam_eps
+                    )
+                    # Weight decay (AdamW-style)
                     if weight_decay != 0:
-                        param.data.mul_(1 - aux_lr * weight_decay)
-                    param.data.add_(step, alpha=-aux_lr)
+                        param.data.mul_(1 - lr * weight_decay)
+                    # Apply update
+                    param.data.add_(update, alpha=-lr)
 
         return loss

@@ -90,22 +90,29 @@ def get_model_config(args):
 
 def get_optimizer(model, args):
     """Create optimizer for the model."""
-    hidden_param_groups = []
-    aux_param_groups = []
+    hidden_params = []
+    aux_params = []
 
     for name, param in model.named_parameters():
         if param.dim() == 2 and param.shape[0] > 1 and param.shape[1] > 1:
-            # 2D weight matrices (hidden layer weights): Muon
-            hidden_param_groups.append(param)
+            hidden_params.append(param)
         else:
-            # Biases, embeddings, etc.: Adam
-            aux_param_groups.append(param)
+            aux_params.append(param)
 
     if args.optimizer == 'muon':
-        return Muon([
-            {'params': hidden_param_groups, 'muon_lr': args.muon_lr, 'aux_lr': args.aux_lr, 'beta': 0.95},
-            {'params': aux_param_groups, 'aux_lr': args.aux_lr, 'beta': 0.95},
-        ])
+        param_groups = [
+            dict(params=hidden_params, use_muon=True, lr=args.muon_lr),
+            dict(params=aux_params, use_muon=False, lr=args.aux_lr),
+        ]
+        return Muon(
+            param_groups,
+            weight_decay=getattr(args, 'weight_decay', 0.0),
+            beta=0.95,
+            nesterov=True,
+            ns_steps=5,
+            adam_betas=(0.9, 0.95),
+            adam_eps=1e-10,
+        )
     else:
         # Standard Adam
         return torch.optim.Adam(model.parameters(), lr=args.lr, betas=(0.9, 0.999))
