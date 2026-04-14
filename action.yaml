@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: pending
 gpus: 1
 test: false
-milestone: method_runs
-notes: "FIXED: eval/evaluate.py was loading final checkpoints instead of best checkpoints (*_final.pt vs *_best.pt). Best models from training: relu_mlp+muon=30.12, relu_ffn+muon=30.54, relu_ffn+adam=30.40, relu_mlp+adam=23.97 — Muon validates core claim."
+milestone: none
+notes: ""
