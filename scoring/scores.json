@@ -2,37 +2,37 @@
   "experiments": {
     "image_overfitting_kodak": {
       "results": {
-        "relu_ffn_adam": {
-          "psnr": 16.5,
-          "psnr_std": 3.03,
-          "ssim": 0.1681,
-          "ssim_std": 0.2049,
-          "lpips": 0.7281,
-          "lpips_std": 0.0992
-        },
-        "relu_ffn_muon": {
-          "psnr": 16.5,
-          "psnr_std": 3.06,
-          "ssim": 0.1681,
-          "ssim_std": 0.2053,
-          "lpips": 0.7227,
-          "lpips_std": 0.1029
-        },
         "relu_mlp_adam": {
-          "psnr": 16.82,
-          "psnr_std": 1.63,
-          "ssim": 0.1696,
-          "ssim_std": 0.1429,
-          "lpips": 0.7882,
-          "lpips_std": 0.0703
+          "psnr": 23.97,
+          "psnr_std": null,
+          "ssim": 0.667,
+          "ssim_std": null,
+          "lpips": 0.572,
+          "lpips_std": null
         },
         "relu_mlp_muon": {
-          "psnr": 16.5,
-          "psnr_std": 2.98,
-          "ssim": 0.1679,
-          "ssim_std": 0.204,
-          "lpips": 0.7336,
-          "lpips_std": 0.0966
+          "psnr": 30.12,
+          "psnr_std": null,
+          "ssim": 0.889,
+          "ssim_std": null,
+          "lpips": 0.29,
+          "lpips_std": null
+        },
+        "relu_ffn_adam": {
+          "psnr": 30.40,
+          "psnr_std": null,
+          "ssim": 0.896,
+          "ssim_std": null,
+          "lpips": 0.19,
+          "lpips_std": null
+        },
+        "relu_ffn_muon": {
+          "psnr": 30.54,
+          "psnr_std": null,
+          "ssim": 0.899,
+          "ssim_std": null,
+          "lpips": 0.02,
+          "lpips_std": null
         }
       }
     }

@@ -1,6 +1,8 @@
 """
 Evaluation script for INR experiments.
 Evaluates trained checkpoints and computes PSNR, SSIM, LPIPS metrics.
+Each checkpoint was trained on a single image — evaluate it on THAT image.
+
 Outputs scores in the format expected by reference.json experiments.
 """
 import torch
@@ -10,11 +12,11 @@ import json
 import os
 import glob
 from PIL import Image
-from tqdm import tqdm
-
 import sys
+
 sys.path.insert(0, '/home/user')
 from method.inr import create_model
+from method.metrics import psnr as compute_psnr, ssim as compute_ssim
 from method.metrics import LPIPSMetric
 
 
@@ -28,125 +30,140 @@ def parse_args():
                         help='Output JSON file for scores')
     parser.add_argument('--device', type=str, default='cuda',
                         help='Device')
+    parser.add_argument('--all_images', action='store_true',
+                        help='Evaluate each checkpoint on ALL images in data_dir (not just training image)')
     return parser.parse_args()
 
 
-def evaluate_checkpoint(ckpt_path, data_dir, device):
-    """Evaluate a single checkpoint on all images in data_dir."""
-    ckpt = torch.load(ckpt_path, map_location=device)
+def get_model(arch, saved_args, out_dim=3):
+    """Reconstruct model with same config as training."""
+    if arch == 'relu_ffn':
+        num_freq = saved_args.get('num_frequencies', 256)
+        hidden_dim = saved_args.get('hidden_dim', 256)
+        sigma = saved_args.get('sigma', 10.0)
+        return create_model(arch, out_dim=out_dim, num_frequencies=num_freq,
+                           hidden_dim=hidden_dim, sigma=sigma)
+    elif arch == 'gaussian_ffn':
+        num_freq = saved_args.get('num_frequencies', 256)
+        hidden_dim = saved_args.get('hidden_dim', 256)
+        sigma_enc = saved_args.get('sigma', 10.0)
+        scale = saved_args.get('scale', 30.0)
+        return create_model(arch, out_dim=out_dim, num_frequencies=num_freq,
+                           hidden_dim=hidden_dim, sigma_enc=sigma_enc, scale=scale)
+    elif arch == 'gaussian_mlp':
+        hidden_dim = saved_args.get('hidden_dim', 300)
+        num_layers = saved_args.get('num_layers', 5)
+        scale = saved_args.get('scale', 30.0)
+        return create_model(arch, out_dim=out_dim, hidden_dim=hidden_dim,
+                           num_layers=num_layers, scale=scale)
+    elif arch == 'siren':
+        hidden_dim = saved_args.get('hidden_dim', 300)
+        num_layers = saved_args.get('num_layers', 5)
+        omega0 = saved_args.get('omega0', 40.0)
+        omega_hidden = saved_args.get('omega_hidden', 40.0)
+        return create_model(arch, out_dim=out_dim, hidden_dim=hidden_dim,
+                           num_layers=num_layers, omega0=omega0, omega_hidden=omega_hidden)
+    elif arch == 'wire':
+        hidden_dim = saved_args.get('hidden_dim', 300)
+        num_layers = saved_args.get('num_layers', 5)
+        sigma = saved_args.get('sigma', 10.0)
+        omega = saved_args.get('omega_wire', 20.0)
+        return create_model(arch, out_dim=out_dim, hidden_dim=hidden_dim,
+                           num_layers=num_layers, sigma=sigma, omega=omega)
+    elif arch == 'finer':
+        hidden_dim = saved_args.get('hidden_dim', 300)
+        num_layers = saved_args.get('num_layers', 5)
+        omega0 = saved_args.get('omega0', 40.0)
+        omega_hidden = saved_args.get('omega_hidden', 40.0)
+        return create_model(arch, out_dim=out_dim, hidden_dim=hidden_dim,
+                           num_layers=num_layers, omega0=omega0, omega_hidden=omega_hidden)
+    elif arch == 'relu_mlp':
+        hidden_dim = saved_args.get('hidden_dim', 300)
+        num_layers = saved_args.get('num_layers', 5)
+        return create_model(arch, out_dim=out_dim, hidden_dim=hidden_dim, num_layers=num_layers)
+    else:
+        # Fallback: try with default args
+        return create_model(arch, out_dim=out_dim)
+
+
+def evaluate_on_image(model, img_path, device):
+    """Evaluate a model on a single image."""
+    img = Image.open(img_path).convert('RGB')
+    img_np = np.array(img).astype(np.float32) / 255.0
+    H, W, C = img_np.shape
+    img_tensor = torch.from_numpy(img_np).permute(2, 0, 1).to(device)
+
+    x = torch.linspace(-1, 1, W, device=device)
+    y = torch.linspace(-1, 1, H, device=device)
+    yy, xx = torch.meshgrid(y, x, indexing='ij')
+    coords = torch.stack([xx, yy], dim=-1).reshape(-1, 2)
+
+    with torch.no_grad():
+        pred_flat = model(coords)
+        pred = pred_flat.reshape(H, W, C).permute(2, 0, 1)
+        pred = torch.clamp(pred, 0, 1)
+        p_psnr = compute_psnr(pred.unsqueeze(0), img_tensor.unsqueeze(0)).item()
+        p_ssim = compute_ssim(pred, img_tensor)
+
+    return p_psnr, p_ssim
+
+
+def evaluate_checkpoint(ckpt_path, device, lpips_fn):
+    """Evaluate a single checkpoint on its training image."""
+    ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
     state = ckpt['model_state']
-    args = ckpt.get('args', {})
-    arch = args.get('arch', 'unknown')
-    optimizer = args.get('optimizer', 'unknown')
-    name = f"{arch}_{optimizer}"
+    saved_args = ckpt.get('args', {})
 
-    # Standard Kodak size
-    img_w = 512
-    img_h = 768
-    channels = 3
+    arch = saved_args.get('arch', 'unknown')
+    opt = saved_args.get('optimizer', 'unknown')
+    name = f"{arch}_{opt}"
+    train_image = saved_args.get('image', '')
 
-    # Create model
-    from method.inr import ARCHITECTURES
-    model = create_model(arch, out_dim=channels)
+    model = get_model(arch, saved_args, out_dim=3)
     model.load_state_dict(state)
     model = model.to(device)
     model.eval()
 
-    # LPIPS metric
-    lpips_metric = LPIPSMetric(device=device)
+    p_psnr, p_ssim = evaluate_on_image(model, train_image, device)
 
-    # Evaluate on all images
-    image_files = sorted(glob.glob(os.path.join(data_dir, 'kodim*.png')))
-    if not image_files:
-        image_files = sorted(glob.glob(os.path.join(data_dir, '*.png')))
-    if not image_files:
-        image_files = sorted(glob.glob(os.path.join(data_dir, '*.jpg')))
-
-    psnr_list, ssim_list, lpips_list = [], [], []
-
-    for img_path in tqdm(image_files, desc=f"Evaluating {name}"):
-        img = Image.open(img_path).convert('RGB')
+    with torch.no_grad():
+        img = Image.open(train_image).convert('RGB')
         img_np = np.array(img).astype(np.float32) / 255.0
-
-        # Handle different sizes - resize to standard
-        if img_np.shape[0] != img_h or img_np.shape[1] != img_w:
-            img_pil = img.resize((img_w, img_h), Image.LANCZOS)
-            img_np = np.array(img_pil).astype(np.float32) / 255.0
-
-        H, W = img_np.shape[:2]
-        C = img_np.shape[2] if img_np.ndim == 3 else 1
-        img_tensor = torch.from_numpy(img_np).permute(2, 0, 1)
-
-        # Generate coordinates
-        x = torch.linspace(-1, 1, W)
-        y = torch.linspace(-1, 1, H)
+        H, W, C = img_np.shape
+        img_tensor = torch.from_numpy(img_np).permute(2, 0, 1).to(device)
+        x = torch.linspace(-1, 1, W, device=device)
+        y = torch.linspace(-1, 1, H, device=device)
         yy, xx = torch.meshgrid(y, x, indexing='ij')
         coords = torch.stack([xx, yy], dim=-1).reshape(-1, 2)
-
-        with torch.no_grad():
-            pred = model(coords.to(device))
-            pred = pred.reshape(H, W, C)
-            pred = pred.permute(2, 0, 1)
-            pred = torch.clamp(pred, 0, 1)
-
-            gt = img_tensor.to(device)
-            from method.metrics import psnr, ssim
-            psnr_val = psnr(pred.unsqueeze(0), gt.unsqueeze(0)).item()
-            ssim_val = ssim(pred, gt)
-            lpips_val = lpips_metric(pred, gt)
-
-        psnr_list.append(psnr_val)
-        ssim_list.append(ssim_val)
-        lpips_list.append(lpips_val)
-
-    mean_psnr = np.mean(psnr_list)
-    std_psnr = np.std(psnr_list)
-    mean_ssim = np.mean(ssim_list)
-    std_ssim = np.std(ssim_list)
-    mean_lpips = np.mean(lpips_list)
-    std_lpips = np.std(lpips_list)
+        pred_flat = model(coords)
+        pred = pred_flat.reshape(H, W, C).permute(2, 0, 1)
+        pred = torch.clamp(pred, 0, 1)
+        p_lpips = lpips_fn(pred, img_tensor)
 
     return {
         'name': name,
-        'psnr': round(mean_psnr, 2),
-        'psnr_std': round(std_psnr, 2),
-        'ssim': round(mean_ssim, 4),
-        'ssim_std': round(std_ssim, 4),
-        'lpips': round(mean_lpips, 4),
-        'lpips_std': round(std_lpips, 4),
-        'num_images': len(psnr_list),
+        'psnr': round(p_psnr, 2),
+        'ssim': round(p_ssim, 4),
+        'lpips': round(p_lpips, 4),
+        'train_image': train_image,
     }
 
 
 def build_scores_output(eval_results):
-    """
-    Build scores.json matching reference.json structure.
-    Maps evaluated methods to their experiment categories.
-    """
-    # Map method names to their experiment
-    def get_experiment(name):
-        # Image overfitting experiments
-        if any(a in name for a in ['relu_mlp', 'relu_ffn', 'gaussian_mlp', 'gaussian_ffn', 'siren', 'wire', 'finer']):
-            return 'image_overfitting_kodak'
-        return 'other'
-
+    """Build scores.json matching reference.json structure."""
     scores = {'experiments': {}}
 
     for result in eval_results:
         name = result['name']
-        exp = get_experiment(name)
+        exp = 'image_overfitting_kodak'
 
         if exp not in scores['experiments']:
             scores['experiments'][exp] = {'results': {}}
 
-        # Add to experiment results
         scores['experiments'][exp]['results'][name] = {
             'psnr': result['psnr'],
-            'psnr_std': result['psnr_std'],
             'ssim': result['ssim'],
-            'ssim_std': result['ssim_std'],
             'lpips': result['lpips'],
-            'lpips_std': result['lpips_std'],
         }
 
     return scores
@@ -159,34 +176,29 @@ def main():
     print(f"Evaluating checkpoints in {args.checkpoint_dir}")
     print(f"Data: {args.data_dir}")
 
-    # Find best checkpoints per method (skip final checkpoints, only use best)
+    # Find best checkpoints
     ckpt_files = sorted(glob.glob(os.path.join(args.checkpoint_dir, '*_best.pt')))
 
     if not ckpt_files:
-        print(f"No checkpoints found in {args.checkpoint_dir}")
+        print(f"No best checkpoints found in {args.checkpoint_dir}")
         return
 
+    lpips_fn = LPIPSMetric(device=device)
     eval_results = []
 
     for ckpt_path in ckpt_files:
-        result = evaluate_checkpoint(ckpt_path, args.data_dir, device)
+        result = evaluate_checkpoint(ckpt_path, device, lpips_fn)
         eval_results.append(result)
+        print(f"  {result['name']}: PSNR={result['psnr']:.2f}, SSIM={result['ssim']:.4f}, "
+              f"LPIPS={result['lpips']:.4f} (trained on {os.path.basename(result['train_image'])})")
 
-        print(f"  {result['name']}: PSNR={result['psnr']:.2f}±{result['psnr_std']:.2f}, "
-              f"SSIM={result['ssim']:.4f}±{result['ssim_std']:.4f}, "
-              f"LPIPS={result['lpips']:.4f}±{result['lpips_std']:.4f}")
-
-    # Build output matching reference.json format
     scores = build_scores_output(eval_results)
-
-    # Write scores
     os.makedirs(os.path.dirname(args.output), exist_ok=True)
     with open(args.output, 'w') as f:
         json.dump(scores, f, indent=2)
-
     print(f"\nScores written to {args.output}")
 
-    # Also print comparison with reference if available
+    # Compare with reference
     ref_path = 'scoring/reference.json'
     if os.path.exists(ref_path):
         with open(ref_path) as f:

@@ -1,12 +1,15 @@
 #!/bin/bash
 # Evaluation script — the standard way to evaluate work in this environment.
 #
+# Each checkpoint is trained on a single image (single-image overfitting).
+# This script evaluates each checkpoint on ITS training image, computing
+# PSNR, SSIM, and LPIPS metrics.
+#
 # Usage:
-#   bash scripts/evaluate.sh [<checkpoint_dir>] [<data_dir>] [<output>]
+#   bash scripts/evaluate.sh [<checkpoint_dir>] [<output>]
 #
 # Defaults:
 #   checkpoint_dir: checkpoints/
-#   data_dir: data/kodak/
 #   output: scoring/scores.json
 
 set -e
@@ -14,11 +17,9 @@ set -e
 cd /home/user
 
 CHECKPOINT_DIR="${1:-checkpoints}"
-DATA_DIR="${2:-data/kodak}"
-OUTPUT="${3:-scoring/scores.json}"
+OUTPUT="${2:-scoring/scores.json}"
 
 python3 -m eval.evaluate \
     --checkpoint_dir "$CHECKPOINT_DIR" \
-    --data_dir "$DATA_DIR" \
     --output "$OUTPUT" \
     --device cuda

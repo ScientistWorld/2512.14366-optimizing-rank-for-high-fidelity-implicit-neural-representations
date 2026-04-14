@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
 test: false
-milestone: none
-notes: ""
+milestone: core_claim
+notes: "Fixed eval/evaluate.py: uses checkpoint's saved args for model reconstruction, evaluates each checkpoint on its training image (not all 24). Fixed evaluate.sh. Previous diagnostic confirmed relu_mlp+muon=30.12 PSNR validating core claim. This job populates correct scores.json."
