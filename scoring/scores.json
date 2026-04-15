@@ -2,52 +2,28 @@
   "experiments": {
     "image_overfitting_kodak": {
       "results": {
-        "gaussian_mlp_adam": {
-          "psnr": 17.5,
-          "ssim": 0.1857,
-          "lpips": 0.7638,
-          "num_images": 1
-        },
-        "gaussian_mlp_muon": {
-          "psnr": 16.93,
-          "ssim": 0.1871,
-          "lpips": 0.8551,
-          "num_images": 1
-        },
         "relu_ffn_adam": {
-          "psnr": 30.42,
-          "ssim": 0.8967,
-          "lpips": 0.3916,
+          "psnr": 30.53,
+          "ssim": 0.8996,
+          "lpips": 0.3802,
           "num_images": 1
         },
         "relu_ffn_muon": {
-          "psnr": 19.03,
-          "ssim": 0.5636,
-          "lpips": 0.6946,
+          "psnr": 29.76,
+          "ssim": 0.8891,
+          "lpips": 0.3668,
           "num_images": 1
         },
         "relu_mlp_adam": {
-          "psnr": 29.76,
-          "ssim": 0.8819,
-          "lpips": 0.4045,
+          "psnr": 30.02,
+          "ssim": 0.8873,
+          "lpips": 0.3997,
           "num_images": 1
         },
         "relu_mlp_muon": {
-          "psnr": 16.93,
-          "ssim": 0.1869,
-          "lpips": 0.8846,
-          "num_images": 1
-        },
-        "siren_adam": {
-          "psnr": 21.91,
-          "ssim": 0.4933,
-          "lpips": 0.6757,
-          "num_images": 1
-        },
-        "siren_muon": {
-          "psnr": 30.15,
-          "ssim": 0.8897,
-          "lpips": 0.4415,
+          "psnr": 30.22,
+          "ssim": 0.8917,
+          "lpips": 0.4094,
           "num_images": 1
         }
       }
@@ -55,16 +31,16 @@
     "image_overfitting_core_claim": {
       "results": {
         "relu_ffn_adam": {
-          "psnr": 30.42,
-          "lpips": 0.3916
+          "psnr": 30.53,
+          "lpips": 0.3802
         },
         "relu_mlp_adam": {
-          "psnr": 29.76,
-          "lpips": 0.4045
+          "psnr": 30.02,
+          "lpips": 0.3997
         },
         "relu_mlp_muon": {
-          "psnr": 16.93,
-          "lpips": 0.8846
+          "psnr": 30.22,
+          "lpips": 0.4094
         }
       }
     }

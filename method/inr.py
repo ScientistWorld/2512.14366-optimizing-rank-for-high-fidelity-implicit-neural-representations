@@ -15,15 +15,15 @@ class Sin(nn.Module):
 
 
 class Gaussian(nn.Module):
-    """Gaussian activation: exp(-(x * scale)^2).
-    Paper uses scale=30 which gives a = sqrt(0.5)/30 in the paper's notation,
-    yielding exp(-900*x^2)."""
-    def __init__(self, scale=30.0):
+    """Gaussian activation: exp(-0.5 * x^2 / a^2).
+    Paper (Ramasinghe et al. 2022) uses this form with a=5.0 for GaussMLP,
+    a=1.0 for GaussFFN."""
+    def __init__(self, a=5.0):
         super().__init__()
-        self.scale = scale
+        self.a = a
 
     def forward(self, x):
-        return torch.exp(-(x * self.scale) ** 2)
+        return torch.exp(-0.5 * x ** 2 / (self.a ** 2))
 
 
 class WireActivation(nn.Module):
@@ -39,15 +39,15 @@ class WireActivation(nn.Module):
 
 
 class FinerActivation(nn.Module):
-    """FINER activation: variable-periodic activations."""
-    def __init__(self, omega0=40.0, omega_hidden=40.0, hidden_omega=40.0):
+    """FINER activation: sin(omega * (|x|+1) * x) — data-dependent frequency modulation."""
+    def __init__(self, omega=40.0):
         super().__init__()
-        self.omega0 = omega0
-        self.omega_hidden = omega_hidden
-        self.hidden_omega = hidden_omega
+        self.omega = omega
 
     def forward(self, x):
-        return torch.sin(self.omega0 * x)
+        with torch.no_grad():
+            scale = torch.abs(x) + 1
+        return torch.sin(self.omega * scale * x)
 
 
 class FourierFeatures(nn.Module):
@@ -141,16 +141,16 @@ class ReLU_FFN(INRBase):
 
 class Gaussian_MLP(INRBase):
     """MLP with Gaussian activation functions."""
-    def __init__(self, hidden_dim=300, num_layers=5, scale=30.0, out_dim=3):
+    def __init__(self, hidden_dim=300, num_layers=5, a=5.0, out_dim=3):
         super().__init__(in_dim=2, out_dim=out_dim)
         layers = []
         # Input: 2 coords -> hidden_dim
         layers.append(nn.Linear(2, hidden_dim))
-        layers.append(Gaussian(scale=scale))
+        layers.append(Gaussian(a=a))
         # Hidden layers: num_layers total = 1 input + (num_layers-2) hidden + 1 output
         for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
-            layers.append(Gaussian(scale=scale))
+            layers.append(Gaussian(a=a))
         # Output: hidden_dim -> out_dim
         layers.append(nn.Linear(hidden_dim, out_dim))
         self.net = nn.Sequential(*layers)
@@ -178,8 +178,10 @@ class SIREN(INRBase):
         self.net = nn.Sequential(*layers)
 
     def _init_first_layer(self, layer, omega0):
-        nn.init.uniform_(layer.weight, -1/omega0, 1/omega0)
-        nn.init.uniform_(layer.bias, -1/omega0, 1/omega0)
+        in_features = layer.weight.shape[1]
+        bound = 1.0 / in_features
+        nn.init.uniform_(layer.weight, -bound, bound)
+        nn.init.uniform_(layer.bias, -bound, bound)
 
     def _init_hidden_layer(self, layer, omega_hidden):
         fan_in = layer.weight.shape[1]
@@ -193,17 +195,17 @@ class SIREN(INRBase):
 
 class Gaussian_FFN(INRBase):
     """Gaussian MLP with Fourier Feature encoding. Uses 4-layer MLP per paper."""
-    def __init__(self, num_frequencies=256, hidden_dim=256, sigma_enc=10.0, scale=30.0, out_dim=3):
+    def __init__(self, num_frequencies=256, hidden_dim=256, sigma_enc=10.0, a=1.0, out_dim=3):
         super().__init__(in_dim=2, out_dim=out_dim)
         self.encoding = FourierFeatures(in_dim=2, num_frequencies=num_frequencies, sigma=sigma_enc)
         encoded_dim = 2 * num_frequencies
         layers = []
         layers.append(nn.Linear(encoded_dim, hidden_dim))
-        layers.append(Gaussian(scale=scale))
+        layers.append(Gaussian(a=a))
         # 4 total = 1 input + 2 hidden + 1 output
         for _ in range(2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
-            layers.append(Gaussian(scale=scale))
+            layers.append(Gaussian(a=a))
         layers.append(nn.Linear(hidden_dim, out_dim))
         self.net = nn.Sequential(*layers)
 
@@ -236,17 +238,23 @@ class FINER(INRBase):
         super().__init__(in_dim=2, out_dim=out_dim)
         layers = []
         layers.append(nn.Linear(2, hidden_dim))
-        self._init_layer(layers[-1], omega0)
-        layers.append(Sin())
+        self._init_first_layer(layers[-1], omega0)
+        layers.append(FinerActivation(omega=omega0))
         # num_layers total = 1 input + (num_layers-2) hidden + 1 output
         for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
-            self._init_layer(layers[-1], omega_hidden)
-            layers.append(Sin())
+            self._init_hidden_layer(layers[-1], omega_hidden)
+            layers.append(FinerActivation(omega=omega_hidden))
         layers.append(nn.Linear(hidden_dim, out_dim))
         self.net = nn.Sequential(*layers)
 
-    def _init_layer(self, layer, omega):
+    def _init_first_layer(self, layer, omega0):
+        in_features = layer.weight.shape[1]
+        bound = 1.0 / in_features
+        nn.init.uniform_(layer.weight, -bound, bound)
+        nn.init.uniform_(layer.bias, -bound, bound)
+
+    def _init_hidden_layer(self, layer, omega):
         fan_in = layer.weight.shape[1]
         bound = math.sqrt(6 / fan_in) / omega
         nn.init.uniform_(layer.weight, -bound, bound)

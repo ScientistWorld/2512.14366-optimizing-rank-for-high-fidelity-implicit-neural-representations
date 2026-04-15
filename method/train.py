@@ -50,8 +50,8 @@ def parse_args():
                         help='SIREN/FINER omega0')
     parser.add_argument('--omega_hidden', type=float, default=40.0,
                         help='SIREN/FINER hidden omega')
-    parser.add_argument('--scale', type=float, default=30.0,
-                        help='Gaussian activation scale')
+    parser.add_argument('--gauss_a', type=float, default=5.0,
+                        help='Gaussian activation a parameter (default: 5.0 for GaussMLP, 1.0 for GaussFFN)')
     parser.add_argument('--omega_wire', type=float, default=20.0,
                         help='WIRE omega')
     parser.add_argument('--sigma_wire', type=float, default=10.0,
@@ -79,8 +79,8 @@ def get_model_config(args):
     config = {
         'relu_mlp': {'hidden_dim': args.hidden_dim, 'num_layers': args.num_layers},
         'relu_ffn': {'num_frequencies': args.num_frequencies, 'hidden_dim': args.hidden_dim, 'sigma': args.sigma},
-        'gaussian_mlp': {'hidden_dim': args.hidden_dim, 'num_layers': args.num_layers, 'scale': args.scale},
-        'gaussian_ffn': {'num_frequencies': args.num_frequencies, 'hidden_dim': args.hidden_dim, 'sigma_enc': args.sigma, 'scale': args.scale},
+        'gaussian_mlp': {'hidden_dim': args.hidden_dim, 'num_layers': args.num_layers, 'a': args.gauss_a},
+        'gaussian_ffn': {'num_frequencies': args.num_frequencies, 'hidden_dim': args.hidden_dim, 'sigma_enc': args.sigma, 'a': args.gauss_a},
         'siren': {'hidden_dim': args.hidden_dim, 'num_layers': args.num_layers, 'omega0': args.omega0, 'omega_hidden': args.omega_hidden},
         'wire': {'hidden_dim': args.hidden_dim, 'num_layers': args.num_layers, 'sigma': args.sigma_wire, 'omega': args.omega_wire},
         'finer': {'hidden_dim': args.hidden_dim, 'num_layers': args.num_layers, 'omega0': args.omega0, 'omega_hidden': args.omega_hidden},

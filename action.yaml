@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Resubmit comprehensive run as non-test job. All bug fixes applied. Stale partial checkpoints cleaned. Expect ~5 hours for 7 archs × 2 optimizers × 6 images."
+notes: "Fixed 4 bugs: Gaussian activation (exp(-0.5*x^2/a^2) with a=5.0), FINER activation (sin(omega*(|x|+1)*x)), SIREN first layer init (1/in_features), removed broken checkpoints. Trains 11 remaining configs on kodim01."

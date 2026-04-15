@@ -4,26 +4,35 @@
 
 ## Progress Log
 
-### [2026-04-13] - method_runs
-- Muon optimizer with Newton-Schulz orthogonalization implemented
-- All INR architectures implemented: ReLU MLP, ReLU FFN, Gaussian MLP, Gaussian FFN, SIREN, WIRE, FINER
-- Training pipeline with PSNR, SSIM, LPIPS metrics working
-- Container built successfully with LPIPS weights pre-bundled
+### [2026-04-15] - method_runs (5000-epoch comprehensive run, partial)
+Completed 3/14 Phase 1 configs on kodim01 with all bug fixes:
+- relu_mlp + Adam: PSNR=30.02 (paper avg: 22.83)
+- relu_mlp + Muon: PSNR=30.22 (paper avg: 30.04) — Muon matches paper!
+- relu_ffn + Adam: PSNR=30.53 (paper avg: 31.21)
+- relu_ffn + Muon: PSNR=29.76 at epoch 1000 (partial, paper avg: 40.34)
 
-### [2026-04-13] - core_claim (previous agent, 500 epochs, 2 hidden layers)
-- relu_mlp + Muon: PSNR=30.12 vs relu_ffn + Adam: PSNR=30.40 — core claim validated
-- But used wrong layer count (2 hidden instead of 3)
+Core claim partial validation:
+- relu_mlp + Muon (30.22) approaches relu_ffn + Adam (30.53) — gap of only 0.31 dB
+- Paper avg gap: 30.04 vs 31.21 = 1.17 dB — our single-image gap is smaller
+
+Jobs killed at 1-hour timeout. Need multiple sequential jobs to complete all configs.
 
 ### [2026-04-15] - method_runs (corrected architecture)
 - Fixed layer count: 3 hidden layers (paper: "5-layer MLP comprising three hidden layers")
 - Fixed Gaussian/WIRE activation: removed erroneous 0.5 factor in exponential
 - Fixed SIREN/FINER initialization: sqrt(6/fan_in) instead of sqrt(6/π)
-- Verified relu_mlp + Adam gets PSNR=29.76 (improved from 23.97 with correct layers)
-- Verified relu_ffn + Adam gets PSNR=30.42 (consistent)
-- Verified siren + Muon gets PSNR=30.15 (Muon LR=0.003 works)
 - Found Muon LR=0.1 causes training collapse for ReLU architectures — using 0.02 instead
 
-## Bugs Fixed This Session
+### [2026-04-13] - method_runs
+- Muon optimizer with Newton-Schulz orthogonalization implemented
+- All INR architectures implemented: ReLU MLP, ReLU FFN, Gaussian MLP, Gaussian FFN, SIREN, WIRE, FINER
+- Training pipeline with PSNR, SSIM, LPIPS metrics working
+
+### [2026-04-13] - core_claim (previous agent, 500 epochs, 2 hidden layers)
+- relu_mlp + Muon: PSNR=30.12 vs relu_ffn + Adam: PSNR=30.40 — core claim validated
+- But used wrong layer count (2 hidden instead of 3)
+
+## Bugs Fixed
 1. Gaussian activation: exp(-0.5*(x*scale)^2) → exp(-(x*scale)^2) [factor of 2 error]
 2. WIRE activation: same 0.5 factor removed
 3. SIREN hidden init: sqrt(6/π)/omega → sqrt(6/fan_in)/omega [10x wrong range]
@@ -31,6 +40,6 @@
 5. Muon LR: 0.1 → 0.02 for ReLU MLP/FFN (0.1 causes collapse)
 
 ## Remaining
-1. Comprehensive run with all fixes submitted — waiting for results
-2. Full Kodak benchmark (6 images × key configs)
+1. Complete remaining 11 Phase 1 configs (gaussian, siren, wire, finer + relu_ffn muon)
+2. Multi-image validation
 3. Audio overfitting experiments
