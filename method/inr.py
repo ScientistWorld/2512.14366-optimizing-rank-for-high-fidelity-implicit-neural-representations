@@ -15,24 +15,27 @@ class Sin(nn.Module):
 
 
 class Gaussian(nn.Module):
-    """Gaussian activation function: exp(-0.5 * x^2 / a^2)."""
+    """Gaussian activation: exp(-(x * scale)^2).
+    Paper uses scale=30 which gives a = sqrt(0.5)/30 in the paper's notation,
+    yielding exp(-900*x^2)."""
     def __init__(self, scale=30.0):
         super().__init__()
         self.scale = scale
 
     def forward(self, x):
-        return torch.exp(-0.5 * (x * self.scale) ** 2)
+        return torch.exp(-(x * self.scale) ** 2)
 
 
 class WireActivation(nn.Module):
-    """Wavelet Implicit REpresentation (WIRE) activation."""
+    """WIRE activation: exp(-(sigma*x)^2) * sin(omega*x).
+    Paper uses sigma=10, omega=20."""
     def __init__(self, sigma=10.0, omega=20.0):
         super().__init__()
         self.sigma = sigma
         self.omega = omega
 
     def forward(self, x):
-        return torch.exp(-0.5 * (x * self.sigma) ** 2) * torch.sin(self.omega * x)
+        return torch.exp(-(x * self.sigma) ** 2) * torch.sin(self.omega * x)
 
 
 class FinerActivation(nn.Module):
@@ -179,8 +182,10 @@ class SIREN(INRBase):
         nn.init.uniform_(layer.bias, -1/omega0, 1/omega0)
 
     def _init_hidden_layer(self, layer, omega_hidden):
-        nn.init.uniform_(layer.weight, -math.sqrt(6/math.pi)/omega_hidden, math.sqrt(6/math.pi)/omega_hidden)
-        nn.init.uniform_(layer.bias, -1/math.sqrt(omega_hidden), 1/math.sqrt(omega_hidden))
+        fan_in = layer.weight.shape[1]
+        bound = math.sqrt(6 / fan_in) / omega_hidden
+        nn.init.uniform_(layer.weight, -bound, bound)
+        nn.init.uniform_(layer.bias, -bound, bound)
 
     def forward(self, x):
         return self.net(x)
@@ -242,8 +247,10 @@ class FINER(INRBase):
         self.net = nn.Sequential(*layers)
 
     def _init_layer(self, layer, omega):
-        nn.init.uniform_(layer.weight, -math.sqrt(6/math.pi)/omega, math.sqrt(6/math.pi)/omega)
-        nn.init.uniform_(layer.bias, -math.sqrt(6/math.pi)/omega, math.sqrt(6/math.pi)/omega)
+        fan_in = layer.weight.shape[1]
+        bound = math.sqrt(6 / fan_in) / omega
+        nn.init.uniform_(layer.weight, -bound, bound)
+        nn.init.uniform_(layer.bias, -bound, bound)
 
     def forward(self, x):
         return self.net(x)

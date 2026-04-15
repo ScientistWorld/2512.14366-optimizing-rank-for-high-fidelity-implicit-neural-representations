@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: true
-milestone: none
-notes: "Quick validation: 8 configs (relu_mlp, relu_ffn, gaussian_mlp, siren × adam/muon) on kodim01 with 1000 epochs and paper's best LRs from Table 7. Verifying layer count fix works. Should complete in <10 min."
+test: false
+milestone: method_runs
+notes: "Comprehensive run with all bug fixes: Gaussian/WIRE activation (removed 0.5), SIREN/FINER init (fan_in), Muon LR=0.02 for ReLU. All 7 archs × 2 optimizers on kodim01 (5000 epochs) + 3 key archs on 5 more images. Expect ~5 hours."
