@@ -150,21 +150,52 @@ def evaluate_checkpoint(ckpt_path, device, lpips_fn):
 
 
 def build_scores_output(eval_results):
-    """Build scores.json matching reference.json structure."""
-    scores = {'experiments': {}}
+    """Build scores.json matching reference.json structure.
+    Aggregates across images per (arch, optimizer) and computes mean/std.
+    """
+    from collections import defaultdict
 
+    # Group results by method name
+    method_metrics = defaultdict(lambda: {'psnr': [], 'ssim': [], 'lpips': []})
     for result in eval_results:
         name = result['name']
-        exp = 'image_overfitting_kodak'
+        method_metrics[name]['psnr'].append(result['psnr'])
+        method_metrics[name]['ssim'].append(result['ssim'])
+        method_metrics[name]['lpips'].append(result['lpips'])
 
-        if exp not in scores['experiments']:
-            scores['experiments'][exp] = {'results': {}}
+    scores = {'experiments': {
+        'image_overfitting_kodak': {'results': {}},
+        'image_overfitting_core_claim': {'results': {}},
+    }}
 
-        scores['experiments'][exp]['results'][name] = {
-            'psnr': result['psnr'],
-            'ssim': result['ssim'],
-            'lpips': result['lpips'],
+    for name, metrics in sorted(method_metrics.items()):
+        n = len(metrics['psnr'])
+        mean_psnr = np.mean(metrics['psnr'])
+        mean_ssim = np.mean(metrics['ssim'])
+        mean_lpips = np.mean(metrics['lpips'])
+        std_psnr = np.std(metrics['psnr']) if n > 1 else None
+        std_ssim = np.std(metrics['ssim']) if n > 1 else None
+        std_lpips = np.std(metrics['lpips']) if n > 1 else None
+
+        result_entry = {
+            'psnr': round(mean_psnr, 2),
+            'ssim': round(mean_ssim, 4),
+            'lpips': round(mean_lpips, 4),
         }
+        if std_psnr is not None:
+            result_entry['psnr_std'] = round(std_psnr, 2)
+            result_entry['ssim_std'] = round(std_ssim, 4)
+            result_entry['lpips_std'] = round(std_lpips, 4)
+        result_entry['num_images'] = n
+
+        scores['experiments']['image_overfitting_kodak']['results'][name] = result_entry
+
+        # Core claim: relu_mlp_adam, relu_mlp_muon, relu_ffn_adam
+        if name in ('relu_mlp_adam', 'relu_mlp_muon', 'relu_ffn_adam'):
+            scores['experiments']['image_overfitting_core_claim']['results'][name] = {
+                'psnr': round(mean_psnr, 2),
+                'lpips': round(mean_lpips, 4),
+            }
 
     return scores
 
@@ -176,8 +207,8 @@ def main():
     print(f"Evaluating checkpoints in {args.checkpoint_dir}")
     print(f"Data: {args.data_dir}")
 
-    # Find best checkpoints
-    ckpt_files = sorted(glob.glob(os.path.join(args.checkpoint_dir, '*_best.pt')))
+    # Find best checkpoints (recursively search subdirectories)
+    ckpt_files = sorted(glob.glob(os.path.join(args.checkpoint_dir, '**', '*_best.pt'), recursive=True))
 
     if not ckpt_files:
         print(f"No best checkpoints found in {args.checkpoint_dir}")

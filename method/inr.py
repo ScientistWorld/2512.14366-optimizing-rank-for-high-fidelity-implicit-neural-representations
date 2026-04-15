@@ -101,8 +101,8 @@ class ReLU_MLP(INRBase):
         # Input: 2 coords -> hidden_dim
         layers.append(nn.Linear(2, hidden_dim))
         layers.append(nn.ReLU())
-        # Hidden layers
-        for _ in range(num_layers - 3):
+        # Hidden layers: num_layers total = 1 input + (num_layers-2) hidden + 1 output
+        for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             layers.append(nn.ReLU())
         # Output: hidden_dim -> out_dim
@@ -114,7 +114,7 @@ class ReLU_MLP(INRBase):
 
 
 class ReLU_FFN(INRBase):
-    """ReLU MLP with Fourier Feature encoding."""
+    """ReLU MLP with Fourier Feature encoding. Uses 4-layer MLP per paper."""
     def __init__(self, num_frequencies=256, hidden_dim=256, sigma=10.0, out_dim=3):
         super().__init__(in_dim=2, out_dim=out_dim)
         self.encoding = FourierFeatures(in_dim=2, num_frequencies=num_frequencies, sigma=sigma)
@@ -123,8 +123,8 @@ class ReLU_FFN(INRBase):
         # Input: encoded coords -> hidden_dim
         layers.append(nn.Linear(encoded_dim, hidden_dim))
         layers.append(nn.ReLU())
-        # Hidden layers (total 4 layers including input and output)
-        for _ in range(4 - 3):
+        # Hidden layers: 4 total = 1 input + 2 hidden + 1 output
+        for _ in range(2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             layers.append(nn.ReLU())
         # Output: hidden_dim -> out_dim
@@ -144,8 +144,8 @@ class Gaussian_MLP(INRBase):
         # Input: 2 coords -> hidden_dim
         layers.append(nn.Linear(2, hidden_dim))
         layers.append(Gaussian(scale=scale))
-        # Hidden layers
-        for _ in range(num_layers - 3):
+        # Hidden layers: num_layers total = 1 input + (num_layers-2) hidden + 1 output
+        for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             layers.append(Gaussian(scale=scale))
         # Output: hidden_dim -> out_dim
@@ -165,8 +165,8 @@ class SIREN(INRBase):
         layers.append(nn.Linear(2, hidden_dim))
         self._init_first_layer(layers[-1], omega0)
         layers.append(Sin())
-        # Hidden layers
-        for _ in range(num_layers - 3):
+        # Hidden layers: num_layers total = 1 input + (num_layers-2) hidden + 1 output
+        for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             self._init_hidden_layer(layers[-1], omega_hidden)
             layers.append(Sin())
@@ -187,7 +187,7 @@ class SIREN(INRBase):
 
 
 class Gaussian_FFN(INRBase):
-    """Gaussian MLP with Fourier Feature encoding."""
+    """Gaussian MLP with Fourier Feature encoding. Uses 4-layer MLP per paper."""
     def __init__(self, num_frequencies=256, hidden_dim=256, sigma_enc=10.0, scale=30.0, out_dim=3):
         super().__init__(in_dim=2, out_dim=out_dim)
         self.encoding = FourierFeatures(in_dim=2, num_frequencies=num_frequencies, sigma=sigma_enc)
@@ -195,7 +195,8 @@ class Gaussian_FFN(INRBase):
         layers = []
         layers.append(nn.Linear(encoded_dim, hidden_dim))
         layers.append(Gaussian(scale=scale))
-        for _ in range(4 - 3):
+        # 4 total = 1 input + 2 hidden + 1 output
+        for _ in range(2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             layers.append(Gaussian(scale=scale))
         layers.append(nn.Linear(hidden_dim, out_dim))
@@ -213,7 +214,8 @@ class WIRE(INRBase):
         layers = []
         layers.append(nn.Linear(2, hidden_dim))
         layers.append(WireActivation(sigma=sigma, omega=omega))
-        for _ in range(num_layers - 3):
+        # num_layers total = 1 input + (num_layers-2) hidden + 1 output
+        for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             layers.append(WireActivation(sigma=sigma, omega=omega))
         layers.append(nn.Linear(hidden_dim, out_dim))
@@ -231,7 +233,8 @@ class FINER(INRBase):
         layers.append(nn.Linear(2, hidden_dim))
         self._init_layer(layers[-1], omega0)
         layers.append(Sin())
-        for _ in range(num_layers - 3):
+        # num_layers total = 1 input + (num_layers-2) hidden + 1 output
+        for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             self._init_layer(layers[-1], omega_hidden)
             layers.append(Sin())

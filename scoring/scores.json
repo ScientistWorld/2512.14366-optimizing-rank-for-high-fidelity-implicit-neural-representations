@@ -2,37 +2,69 @@
   "experiments": {
     "image_overfitting_kodak": {
       "results": {
-        "relu_mlp_adam": {
-          "psnr": 23.97,
-          "psnr_std": null,
-          "ssim": 0.667,
-          "ssim_std": null,
-          "lpips": 0.572,
-          "lpips_std": null
+        "gaussian_mlp_adam": {
+          "psnr": 17.5,
+          "ssim": 0.1857,
+          "lpips": 0.7638,
+          "num_images": 1
         },
-        "relu_mlp_muon": {
-          "psnr": 30.12,
-          "psnr_std": null,
-          "ssim": 0.889,
-          "ssim_std": null,
-          "lpips": 0.29,
-          "lpips_std": null
+        "gaussian_mlp_muon": {
+          "psnr": 16.93,
+          "ssim": 0.1871,
+          "lpips": 0.8551,
+          "num_images": 1
         },
         "relu_ffn_adam": {
-          "psnr": 30.40,
-          "psnr_std": null,
-          "ssim": 0.896,
-          "ssim_std": null,
-          "lpips": 0.19,
-          "lpips_std": null
+          "psnr": 30.42,
+          "ssim": 0.8967,
+          "lpips": 0.3916,
+          "num_images": 1
         },
         "relu_ffn_muon": {
-          "psnr": 30.54,
-          "psnr_std": null,
-          "ssim": 0.899,
-          "ssim_std": null,
-          "lpips": 0.02,
-          "lpips_std": null
+          "psnr": 19.03,
+          "ssim": 0.5636,
+          "lpips": 0.6946,
+          "num_images": 1
+        },
+        "relu_mlp_adam": {
+          "psnr": 29.76,
+          "ssim": 0.8819,
+          "lpips": 0.4045,
+          "num_images": 1
+        },
+        "relu_mlp_muon": {
+          "psnr": 16.93,
+          "ssim": 0.1869,
+          "lpips": 0.8846,
+          "num_images": 1
+        },
+        "siren_adam": {
+          "psnr": 21.91,
+          "ssim": 0.4933,
+          "lpips": 0.6757,
+          "num_images": 1
+        },
+        "siren_muon": {
+          "psnr": 30.15,
+          "ssim": 0.8897,
+          "lpips": 0.4415,
+          "num_images": 1
+        }
+      }
+    },
+    "image_overfitting_core_claim": {
+      "results": {
+        "relu_ffn_adam": {
+          "psnr": 30.42,
+          "lpips": 0.3916
+        },
+        "relu_mlp_adam": {
+          "psnr": 29.76,
+          "lpips": 0.4045
+        },
+        "relu_mlp_muon": {
+          "psnr": 16.93,
+          "lpips": 0.8846
         }
       }
     }

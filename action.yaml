@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: false
-milestone: core_claim
-notes: "Fixed eval/evaluate.py: uses checkpoint's saved args for model reconstruction, evaluates each checkpoint on its training image (not all 24). Fixed evaluate.sh. Previous diagnostic confirmed relu_mlp+muon=30.12 PSNR validating core claim. This job populates correct scores.json."
+test: true
+milestone: none
+notes: "Quick validation: 8 configs (relu_mlp, relu_ffn, gaussian_mlp, siren × adam/muon) on kodim01 with 1000 epochs and paper's best LRs from Table 7. Verifying layer count fix works. Should complete in <10 min."
