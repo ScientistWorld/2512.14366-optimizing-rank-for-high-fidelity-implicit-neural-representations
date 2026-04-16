@@ -1,8 +1,27 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: none**
 
 ## Progress Log
+
+### [2026-04-16] - none (audit and critical bug fixes)
+Previous agent's method_runs was INVALID. Found critical bugs:
+1. Batch size: used 4096 (96 updates/epoch) — paper uses full-batch (1 update/epoch)
+2. This caused relu_mlp+Adam PSNR=30.02 vs paper's 20.17 on kodim01
+3. Gaussian activation: a=5.0 was wrong — paper uses a≈0.0236 (sqrt(0.5)/30)
+4. WIRE had no weight initialization — Gabor envelope kills activations
+5. eval/evaluate.py had wrong Gaussian model reconstruction (scale→a)
+
+Fixes applied:
+- Changed default batch_size=0 (full-batch)
+- Fixed Gaussian a=0.0236 with proper weight init (bound=a/sqrt(fan_in))
+- Added WIRE initialization (bound=sqrt(6/fan_in)/omega)
+- Fixed eval code for Gaussian model reconstruction
+- Updated Adam betas to (0.9, 0.999)
+- Deleted all invalid checkpoints
+- Wrote run.sh with correct Table 7 hyperparameters
+
+Submitting test job to verify pipeline before full training.
 
 ### [2026-04-15] - method_runs (5000-epoch comprehensive run, partial)
 Completed 3/14 Phase 1 configs on kodim01 with all bug fixes:
