@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: true
-milestone: none
-notes: "Test job: verify full-batch pipeline works. Train relu_mlp with Adam(LR=0.003) and Muon(Aux=0.003,LR=0.1) for 500 epochs on kodim01. Expect Adam~20dB, Muon~26dB per paper Table 7."
+test: false
+milestone: method_runs
+notes: "Full training: 12 configs (6 arch × Adam/Muon) × 5 Kodak images, 5000 epochs each, full-batch. Paper Table 7 hyperparameters. Evaluates PSNR/SSIM/LPIPS. Est. ~2-3 hours."

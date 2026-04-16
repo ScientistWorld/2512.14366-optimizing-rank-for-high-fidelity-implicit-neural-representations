@@ -1,31 +1,82 @@
 #!/bin/bash
-# Quick test: train relu_mlp with Adam and Muon for 500 epochs on kodim01
-# to verify the full-batch pipeline works and results are plausible.
+# Full training: all 12 configs × 5 Kodak images × 5000 epochs
+# Paper Table 7 hyperparameters, full-batch training.
 set -e
 cd /home/user
 
-echo "=== Pipeline Test: 500 epochs full-batch on kodim01 ==="
+IMAGES="kodim01 kodim02 kodim03 kodim04 kodim05"
+EPOCHS=5000
+
+echo "=== Full Training Run ==="
+echo "Configs: 12 (6 arch × 2 optimizers)"
+echo "Images: 5 Kodak images"
+echo "Epochs: $EPOCHS"
 echo "Start: $(date)"
 
-mkdir -p checkpoints/kodim01
+run_config() {
+    local img=$1 arch=$2 opt=$3 extra_name=$4
+    shift 4
+    echo ""
+    echo "--- $img $arch $opt ($extra_name) ---"
+    echo "Start: $(date)"
+    python3 -m method.train \
+        --image data/kodak/${img}.png \
+        --arch $arch --optimizer $opt \
+        "$@" \
+        --epochs $EPOCHS --batch_size 0 \
+        --eval_every 500 --no_lpips \
+        --output_dir checkpoints/${img} --seed 42
+    echo "Done: $(date)"
+}
 
-# ReLU MLP + Adam: LR=0.003 (paper Table 7), 500 epochs
-echo "--- relu_mlp + Adam (500 epochs) ---"
-python3 -m method.train \
-    --image data/kodak/kodim01.png \
-    --arch relu_mlp --optimizer adam \
-    --lr 0.003 --epochs 500 --batch_size 0 \
-    --eval_every 100 --no_lpips \
-    --output_dir checkpoints/kodim01 --seed 42
+for IMG in $IMAGES; do
+    echo ""
+    echo "=== Image: $IMG ==="
 
-# ReLU MLP + Muon: Aux=0.003, Muon LR=0.1 (paper Table 7), 500 epochs
-echo "--- relu_mlp + Muon (500 epochs) ---"
-python3 -m method.train \
-    --image data/kodak/kodim01.png \
-    --arch relu_mlp --optimizer muon \
-    --aux_lr 0.003 --muon_lr 0.1 --epochs 500 --batch_size 0 \
-    --eval_every 100 --no_lpips \
-    --output_dir checkpoints/kodim01 --seed 42
+    # ReLU MLP + Adam: LR=0.003
+    run_config $IMG relu_mlp adam "LR=0.003" --lr 0.003
+    # ReLU MLP + Muon: Aux=0.003, Muon LR=0.1
+    run_config $IMG relu_mlp muon "Aux=0.003,MLR=0.1" --aux_lr 0.003 --muon_lr 0.1
 
-echo "=== Test complete ==="
+    # ReLU FFN + Adam: LR=0.001
+    run_config $IMG relu_ffn adam "LR=0.001" --lr 0.001
+    # ReLU FFN + Muon: Aux=0.001, Muon LR=0.003
+    run_config $IMG relu_ffn muon "Aux=0.001,MLR=0.003" --aux_lr 0.001 --muon_lr 0.003
+
+    # Gaussian MLP + Adam: LR=0.003
+    run_config $IMG gaussian_mlp adam "LR=0.003" --lr 0.003
+    # Gaussian MLP + Muon: Aux=0.003, Muon LR=0.1
+    run_config $IMG gaussian_mlp muon "Aux=0.003,MLR=0.1" --aux_lr 0.003 --muon_lr 0.1
+
+    # Gaussian FFN + Adam: LR=0.001
+    run_config $IMG gaussian_ffn adam "LR=0.001" --lr 0.001
+    # Gaussian FFN + Muon: Aux=0.001, Muon LR=0.003
+    run_config $IMG gaussian_ffn muon "Aux=0.001,MLR=0.003" --aux_lr 0.001 --muon_lr 0.003
+
+    # SIREN + Adam: LR=0.001
+    run_config $IMG siren adam "LR=0.001" --lr 0.001
+    # SIREN + Muon: Aux=0.001, Muon LR=0.003
+    run_config $IMG siren muon "Aux=0.001,MLR=0.003" --aux_lr 0.001 --muon_lr 0.003
+
+    # WIRE + Adam: LR=0.001
+    run_config $IMG wire adam "LR=0.001" --lr 0.001
+    # WIRE + Muon: Aux=0.001, Muon LR=0.003
+    run_config $IMG wire muon "Aux=0.001,MLR=0.003" --aux_lr 0.001 --muon_lr 0.003
+
+    # FINER + Adam: LR=0.001
+    run_config $IMG finer adam "LR=0.001" --lr 0.001
+    # FINER + Muon: Aux=0.001, Muon LR=0.003
+    run_config $IMG finer muon "Aux=0.001,MLR=0.003" --aux_lr 0.001 --muon_lr 0.003
+done
+
+echo ""
+echo "=== Training complete. Running evaluation... ==="
+echo "Eval start: $(date)"
+
+python3 eval/evaluate.py \
+    --checkpoint_dir checkpoints \
+    --data_dir data/kodak \
+    --output scoring/scores.json
+
+echo "=== Evaluation complete ==="
 echo "End: $(date)"
