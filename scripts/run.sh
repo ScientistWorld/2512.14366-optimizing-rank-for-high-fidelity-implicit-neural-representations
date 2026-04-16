@@ -63,9 +63,9 @@ for IMG in $IMAGES; do
     # WIRE + Muon: aux=0.0003, lr=0.01 (Table 7)
     run_config $IMG wire muon "Aux=0.0003,MLR=0.01" --aux_lr 0.0003 --muon_lr 0.01
 
-    # FINER + Adam: LR=0.0003 (Table 7)
+    # FINER + Adam: LR=0.0003 (Table 7), bias=1/sqrt(2)
     run_config $IMG finer adam "LR=0.0003" --lr 0.0003
-    # FINER + Muon: aux=0.003, lr=0.001 (Table 7)
+    # FINER + Muon: aux=0.003, lr=0.001 (Table 7), bias=1/sqrt(2)
     run_config $IMG finer muon "Aux=0.003,MLR=0.001" --aux_lr 0.003 --muon_lr 0.001
 done
 
