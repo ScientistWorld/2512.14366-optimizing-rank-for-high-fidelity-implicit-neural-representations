@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Full training: 12 configs (6 arch × Adam/Muon) × 5 Kodak images, 5000 epochs each, full-batch. Paper Table 7 hyperparameters. Evaluates PSNR/SSIM/LPIPS. Est. ~2-3 hours."
+notes: "Fixed training: SIREN omega in forward pass, FINER init fix (removed double omega), Gaussian init fix (a*sqrt(6/fan_in)), Muon LR lowered for MLP architectures. 12 configs × 5 images × 5000 epochs."

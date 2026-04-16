@@ -9,9 +9,13 @@ import math
 
 
 class Sin(nn.Module):
-    """Sine activation for SIREN."""
+    """Sine activation for SIREN: sin(omega * x)."""
+    def __init__(self, omega=1.0):
+        super().__init__()
+        self.omega = omega
+
     def forward(self, x):
-        return torch.sin(x)
+        return torch.sin(self.omega * x)
 
 
 class Gaussian(nn.Module):
@@ -161,10 +165,12 @@ class Gaussian_MLP(INRBase):
         self.net = nn.Sequential(*layers)
 
     def _init_layer(self, layer, fan_in):
-        """Initialize weights proportional to a to keep pre-activations small."""
-        bound = self.a / math.sqrt(fan_in)
+        """Initialize weights: keep pre-activations in Gaussian's active range.
+        Use bound = a * sqrt(6/fan_in) — wider than a/sqrt(fan_in) but still
+        small enough that most pre-activations fall in [-a, a]."""
+        bound = self.a * math.sqrt(6.0 / fan_in)
         nn.init.uniform_(layer.weight, -bound, bound)
-        nn.init.uniform_(layer.bias, -bound, bound)
+        nn.init.zeros_(layer.bias)
 
     def forward(self, x):
         return self.net(x)
@@ -178,12 +184,12 @@ class SIREN(INRBase):
         # First layer with special initialization (for SIREN)
         layers.append(nn.Linear(2, hidden_dim))
         self._init_first_layer(layers[-1], omega0)
-        layers.append(Sin())
+        layers.append(Sin(omega=omega0))
         # Hidden layers: num_layers total = 1 input + (num_layers-2) hidden + 1 output
         for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             self._init_hidden_layer(layers[-1], omega_hidden)
-            layers.append(Sin())
+            layers.append(Sin(omega=omega_hidden))
         # Output: hidden_dim -> out_dim
         layers.append(nn.Linear(hidden_dim, out_dim))
         self.net = nn.Sequential(*layers)
@@ -224,10 +230,10 @@ class Gaussian_FFN(INRBase):
         self.net = nn.Sequential(*layers)
 
     def _init_layer(self, layer, fan_in):
-        """Initialize weights proportional to a to keep pre-activations small."""
-        bound = self.a / math.sqrt(fan_in)
+        """Initialize weights: keep pre-activations in Gaussian's active range."""
+        bound = self.a * math.sqrt(6.0 / fan_in)
         nn.init.uniform_(layer.weight, -bound, bound)
-        nn.init.uniform_(layer.bias, -bound, bound)
+        nn.init.zeros_(layer.bias)
 
     def forward(self, x):
         x_enc = self.encoding(x)
@@ -296,7 +302,7 @@ class FINER(INRBase):
 
     def _init_hidden_layer(self, layer, omega):
         fan_in = layer.weight.shape[1]
-        bound = math.sqrt(6 / fan_in) / omega
+        bound = math.sqrt(6 / fan_in)
         nn.init.uniform_(layer.weight, -bound, bound)
         nn.init.uniform_(layer.bias, -bound, bound)
 
