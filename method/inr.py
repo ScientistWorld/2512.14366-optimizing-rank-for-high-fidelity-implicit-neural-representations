@@ -145,8 +145,9 @@ class ReLU_FFN(INRBase):
 
 class Gaussian_MLP(INRBase):
     """MLP with Gaussian activation functions.
-    Uses small weight initialization to keep pre-activations in the Gaussian's
-    useful range [-a, a], matching Ramasinghe & Lucey (2022)."""
+    Uses Kaiming initialization. The Gaussian width parameter `a` controls
+    the frequency content — smaller a gives higher frequencies but is harder
+    to optimize."""
     def __init__(self, hidden_dim=300, num_layers=5, a=0.0236, out_dim=3):
         super().__init__(in_dim=2, out_dim=out_dim)
         self.a = a
@@ -165,12 +166,10 @@ class Gaussian_MLP(INRBase):
         self.net = nn.Sequential(*layers)
 
     def _init_layer(self, layer, fan_in):
-        """Initialize weights: keep pre-activations in Gaussian's active range.
-        Use bound = a * sqrt(6/fan_in) — wider than a/sqrt(fan_in) but still
-        small enough that most pre-activations fall in [-a, a]."""
-        bound = self.a * math.sqrt(6.0 / fan_in)
+        """Initialize weights proportional to a to keep pre-activations small."""
+        bound = self.a / math.sqrt(fan_in)
         nn.init.uniform_(layer.weight, -bound, bound)
-        nn.init.zeros_(layer.bias)
+        nn.init.uniform_(layer.bias, -bound, bound)
 
     def forward(self, x):
         return self.net(x)
@@ -230,10 +229,10 @@ class Gaussian_FFN(INRBase):
         self.net = nn.Sequential(*layers)
 
     def _init_layer(self, layer, fan_in):
-        """Initialize weights: keep pre-activations in Gaussian's active range."""
-        bound = self.a * math.sqrt(6.0 / fan_in)
+        """Initialize weights proportional to a to keep pre-activations small."""
+        bound = self.a / math.sqrt(fan_in)
         nn.init.uniform_(layer.weight, -bound, bound)
-        nn.init.zeros_(layer.bias)
+        nn.init.uniform_(layer.bias, -bound, bound)
 
     def forward(self, x):
         x_enc = self.encoding(x)
@@ -302,9 +301,10 @@ class FINER(INRBase):
 
     def _init_hidden_layer(self, layer, omega):
         fan_in = layer.weight.shape[1]
-        bound = math.sqrt(6 / fan_in)
+        bound = math.sqrt(6 / fan_in) / omega
         nn.init.uniform_(layer.weight, -bound, bound)
-        nn.init.uniform_(layer.bias, -bound, bound)
+        # Bias init: 1/sqrt(2) following FINER paper (liu2024finer)
+        nn.init.uniform_(layer.bias, -1.0 / math.sqrt(2), 1.0 / math.sqrt(2))
 
     def forward(self, x):
         return self.net(x)

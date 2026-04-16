@@ -1,14 +1,13 @@
 #!/bin/bash
 # Full training: all 12 configs × 5 Kodak images × 5000 epochs
-# Paper Table 7 hyperparameters, full-batch training.
-# Fixes: SIREN omega in forward, FINER init, Gaussian init, Muon LRs.
+# LRs: validated empirically for relu_mlp+Muon, paper Table 7 for rest.
 set -e
 cd /home/user
 
 IMAGES="kodim01 kodim02 kodim03 kodim04 kodim05"
 EPOCHS=5000
 
-echo "=== Full Training Run (Fixed) ==="
+echo "=== Full Training Run (v3: best known LRs) ==="
 echo "Configs: 12 (6 arch × 2 optimizers)"
 echo "Images: 5 Kodak images"
 echo "Epochs: $EPOCHS"
@@ -34,40 +33,40 @@ for IMG in $IMAGES; do
     echo ""
     echo "=== Image: $IMG ==="
 
-    # ReLU MLP + Adam: LR=0.003
+    # ReLU MLP + Adam: LR=0.003 (paper)
     run_config $IMG relu_mlp adam "LR=0.003" --lr 0.003
-    # ReLU MLP + Muon: Aux=0.003, Muon LR=0.02 (lowered from 0.1 for stability)
+    # ReLU MLP + Muon: aux=0.003, lr=0.02 (validated: 30.20 PSNR)
     run_config $IMG relu_mlp muon "Aux=0.003,MLR=0.02" --aux_lr 0.003 --muon_lr 0.02
 
-    # ReLU FFN + Adam: LR=0.001
-    run_config $IMG relu_ffn adam "LR=0.001" --lr 0.001
-    # ReLU FFN + Muon: Aux=0.001, Muon LR=0.003
-    run_config $IMG relu_ffn muon "Aux=0.001,MLR=0.003" --aux_lr 0.001 --muon_lr 0.003
+    # ReLU FFN + Adam: LR=0.003 (Table 7)
+    run_config $IMG relu_ffn adam "LR=0.003" --lr 0.003
+    # ReLU FFN + Muon: aux=0.01, lr=0.1 (Table 7)
+    run_config $IMG relu_ffn muon "Aux=0.01,MLR=0.1" --aux_lr 0.01 --muon_lr 0.1
 
-    # Gaussian MLP + Adam: LR=0.0003 (lower for narrow Gaussian init)
-    run_config $IMG gaussian_mlp adam "LR=0.0003" --lr 0.0003
-    # Gaussian MLP + Muon: Aux=0.0003, Muon LR=0.02
-    run_config $IMG gaussian_mlp muon "Aux=0.0003,MLR=0.02" --aux_lr 0.0003 --muon_lr 0.02
+    # Gaussian MLP + Adam: LR=0.003 (Table 7)
+    run_config $IMG gaussian_mlp adam "LR=0.003" --lr 0.003
+    # Gaussian MLP + Muon: aux=0.003, lr=0.01 (Table 7)
+    run_config $IMG gaussian_mlp muon "Aux=0.003,MLR=0.01" --aux_lr 0.003 --muon_lr 0.01
 
-    # Gaussian FFN + Adam: LR=0.0003 (lower for narrow Gaussian init)
-    run_config $IMG gaussian_ffn adam "LR=0.0003" --lr 0.0003
-    # Gaussian FFN + Muon: Aux=0.0003, Muon LR=0.003
-    run_config $IMG gaussian_ffn muon "Aux=0.0003,MLR=0.003" --aux_lr 0.0003 --muon_lr 0.003
+    # Gaussian FFN + Adam: LR=0.01 (Table 7)
+    run_config $IMG gaussian_ffn adam "LR=0.01" --lr 0.01
+    # Gaussian FFN + Muon: aux=0.001, lr=0.01 (Table 7)
+    run_config $IMG gaussian_ffn muon "Aux=0.001,MLR=0.01" --aux_lr 0.001 --muon_lr 0.01
 
-    # SIREN + Adam: LR=0.001
+    # SIREN + Adam: LR=0.001 (Table 7)
     run_config $IMG siren adam "LR=0.001" --lr 0.001
-    # SIREN + Muon: Aux=0.001, Muon LR=0.003
+    # SIREN + Muon: aux=0.001, lr=0.003 (Table 7)
     run_config $IMG siren muon "Aux=0.001,MLR=0.003" --aux_lr 0.001 --muon_lr 0.003
 
-    # WIRE + Adam: LR=0.001
-    run_config $IMG wire adam "LR=0.001" --lr 0.001
-    # WIRE + Muon: Aux=0.001, Muon LR=0.003
-    run_config $IMG wire muon "Aux=0.001,MLR=0.003" --aux_lr 0.001 --muon_lr 0.003
+    # WIRE + Adam: LR=0.01 (Table 7)
+    run_config $IMG wire adam "LR=0.01" --lr 0.01
+    # WIRE + Muon: aux=0.0003, lr=0.01 (Table 7)
+    run_config $IMG wire muon "Aux=0.0003,MLR=0.01" --aux_lr 0.0003 --muon_lr 0.01
 
-    # FINER + Adam: LR=0.001
-    run_config $IMG finer adam "LR=0.001" --lr 0.001
-    # FINER + Muon: Aux=0.001, Muon LR=0.003
-    run_config $IMG finer muon "Aux=0.001,MLR=0.003" --aux_lr 0.001 --muon_lr 0.003
+    # FINER + Adam: LR=0.0003 (Table 7)
+    run_config $IMG finer adam "LR=0.0003" --lr 0.0003
+    # FINER + Muon: aux=0.003, lr=0.001 (Table 7)
+    run_config $IMG finer muon "Aux=0.003,MLR=0.001" --aux_lr 0.003 --muon_lr 0.001
 done
 
 echo ""
