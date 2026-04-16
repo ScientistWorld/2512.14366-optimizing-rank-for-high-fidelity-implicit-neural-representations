@@ -16,9 +16,9 @@ class Sin(nn.Module):
 
 class Gaussian(nn.Module):
     """Gaussian activation: exp(-0.5 * x^2 / a^2).
-    Paper (Ramasinghe et al. 2022) uses this form with a=5.0 for GaussMLP,
-    a=1.0 for GaussFFN."""
-    def __init__(self, a=5.0):
+    Paper uses a = sqrt(0.5)/scale where scale=30, giving a ~ 0.0236.
+    This matches the WIRE Gaussian exp(-(s0*x)^2) when s0=30."""
+    def __init__(self, a=0.0236):
         super().__init__()
         self.a = a
 
@@ -140,20 +140,31 @@ class ReLU_FFN(INRBase):
 
 
 class Gaussian_MLP(INRBase):
-    """MLP with Gaussian activation functions."""
-    def __init__(self, hidden_dim=300, num_layers=5, a=5.0, out_dim=3):
+    """MLP with Gaussian activation functions.
+    Uses small weight initialization to keep pre-activations in the Gaussian's
+    useful range [-a, a], matching Ramasinghe & Lucey (2022)."""
+    def __init__(self, hidden_dim=300, num_layers=5, a=0.0236, out_dim=3):
         super().__init__(in_dim=2, out_dim=out_dim)
+        self.a = a
         layers = []
         # Input: 2 coords -> hidden_dim
         layers.append(nn.Linear(2, hidden_dim))
+        self._init_layer(layers[-1], fan_in=2)
         layers.append(Gaussian(a=a))
         # Hidden layers: num_layers total = 1 input + (num_layers-2) hidden + 1 output
         for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
+            self._init_layer(layers[-1], fan_in=hidden_dim)
             layers.append(Gaussian(a=a))
         # Output: hidden_dim -> out_dim
         layers.append(nn.Linear(hidden_dim, out_dim))
         self.net = nn.Sequential(*layers)
+
+    def _init_layer(self, layer, fan_in):
+        """Initialize weights proportional to a to keep pre-activations small."""
+        bound = self.a / math.sqrt(fan_in)
+        nn.init.uniform_(layer.weight, -bound, bound)
+        nn.init.uniform_(layer.bias, -bound, bound)
 
     def forward(self, x):
         return self.net(x)
@@ -195,19 +206,28 @@ class SIREN(INRBase):
 
 class Gaussian_FFN(INRBase):
     """Gaussian MLP with Fourier Feature encoding. Uses 4-layer MLP per paper."""
-    def __init__(self, num_frequencies=256, hidden_dim=256, sigma_enc=10.0, a=1.0, out_dim=3):
+    def __init__(self, num_frequencies=256, hidden_dim=256, sigma_enc=10.0, a=0.0236, out_dim=3):
         super().__init__(in_dim=2, out_dim=out_dim)
+        self.a = a
         self.encoding = FourierFeatures(in_dim=2, num_frequencies=num_frequencies, sigma=sigma_enc)
         encoded_dim = 2 * num_frequencies
         layers = []
         layers.append(nn.Linear(encoded_dim, hidden_dim))
+        self._init_layer(layers[-1], fan_in=encoded_dim)
         layers.append(Gaussian(a=a))
         # 4 total = 1 input + 2 hidden + 1 output
         for _ in range(2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
+            self._init_layer(layers[-1], fan_in=hidden_dim)
             layers.append(Gaussian(a=a))
         layers.append(nn.Linear(hidden_dim, out_dim))
         self.net = nn.Sequential(*layers)
+
+    def _init_layer(self, layer, fan_in):
+        """Initialize weights proportional to a to keep pre-activations small."""
+        bound = self.a / math.sqrt(fan_in)
+        nn.init.uniform_(layer.weight, -bound, bound)
+        nn.init.uniform_(layer.bias, -bound, bound)
 
     def forward(self, x):
         x_enc = self.encoding(x)
@@ -215,18 +235,38 @@ class Gaussian_FFN(INRBase):
 
 
 class WIRE(INRBase):
-    """Wavelet Implicit Neural Representation."""
+    """Wavelet Implicit Neural Representation.
+    Uses weight initialization scaled by 1/omega to keep pre-activations
+    in the active range of the Gabor wavelet activation."""
     def __init__(self, hidden_dim=300, num_layers=5, sigma=10.0, omega=20.0, out_dim=3):
         super().__init__(in_dim=2, out_dim=out_dim)
+        self.sigma = sigma
+        self.omega = omega
         layers = []
         layers.append(nn.Linear(2, hidden_dim))
+        self._init_first_layer(layers[-1])
         layers.append(WireActivation(sigma=sigma, omega=omega))
         # num_layers total = 1 input + (num_layers-2) hidden + 1 output
         for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
+            self._init_hidden_layer(layers[-1])
             layers.append(WireActivation(sigma=sigma, omega=omega))
         layers.append(nn.Linear(hidden_dim, out_dim))
         self.net = nn.Sequential(*layers)
+
+    def _init_first_layer(self, layer):
+        """First layer: uniform in [-1/fan_in, 1/fan_in] like SIREN."""
+        fan_in = layer.weight.shape[1]
+        bound = 1.0 / fan_in
+        nn.init.uniform_(layer.weight, -bound, bound)
+        nn.init.uniform_(layer.bias, -bound, bound)
+
+    def _init_hidden_layer(self, layer):
+        """Hidden layers: sqrt(6/fan_in)/omega to keep pre-activations small."""
+        fan_in = layer.weight.shape[1]
+        bound = math.sqrt(6 / fan_in) / self.omega
+        nn.init.uniform_(layer.weight, -bound, bound)
+        nn.init.uniform_(layer.bias, -bound, bound)
 
     def forward(self, x):
         return self.net(x)

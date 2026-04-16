@@ -42,16 +42,16 @@ def parse_args():
                         help='Muon learning rate (for hidden layers)')
     parser.add_argument('--aux_lr', type=float, default=0.001,
                         help='Auxiliary Adam LR for non-hidden params')
-    parser.add_argument('--batch_size', type=int, default=4096,
-                        help='Batch size for training')
+    parser.add_argument('--batch_size', type=int, default=0,
+                        help='Batch size for training (0 = full batch)')
     parser.add_argument('--sigma', type=float, default=10.0,
                         help='Fourier Feature sigma')
     parser.add_argument('--omega0', type=float, default=40.0,
                         help='SIREN/FINER omega0')
     parser.add_argument('--omega_hidden', type=float, default=40.0,
                         help='SIREN/FINER hidden omega')
-    parser.add_argument('--gauss_a', type=float, default=5.0,
-                        help='Gaussian activation a parameter (default: 5.0 for GaussMLP, 1.0 for GaussFFN)')
+    parser.add_argument('--gauss_a', type=float, default=0.0236,
+                        help='Gaussian activation a parameter (default: sqrt(0.5)/30 ≈ 0.0236)')
     parser.add_argument('--omega_wire', type=float, default=20.0,
                         help='WIRE omega')
     parser.add_argument('--sigma_wire', type=float, default=10.0,
@@ -110,7 +110,7 @@ def get_optimizer(model, args):
             beta=0.95,
             nesterov=True,
             ns_steps=5,
-            adam_betas=(0.9, 0.95),
+            adam_betas=(0.9, 0.999),
             adam_eps=1e-10,
         )
     else:
@@ -127,31 +127,42 @@ def get_scheduler(optimizer, args, steps_per_epoch):
 
 
 def train_epoch(model, coords, pixels, optimizer, scheduler, batch_size, device):
-    """Train for one epoch."""
+    """Train for one epoch.
+    batch_size=0 means full-batch (all pixels in one forward pass)."""
     model.train()
-    total_loss = 0
-    num_batches = 0
 
-    # Shuffle
-    perm = torch.randperm(coords.shape[0], device=device)
-    coords_shuffled = coords[perm]
-    pixels_shuffled = pixels[perm]
-
-    for i in range(0, coords.shape[0], batch_size):
-        batch_coords = coords_shuffled[i:i+batch_size]
-        batch_pixels = pixels_shuffled[i:i+batch_size]
-
+    if batch_size == 0 or batch_size >= coords.shape[0]:
+        # Full-batch: single forward/backward pass
         optimizer.zero_grad()
-        pred = model(batch_coords)
-        loss = F.mse_loss(pred, batch_pixels)
+        pred = model(coords)
+        loss = F.mse_loss(pred, pixels)
         loss.backward()
         optimizer.step()
         scheduler.step()
+        return loss.item()
+    else:
+        # Mini-batch training
+        total_loss = 0
+        num_batches = 0
+        perm = torch.randperm(coords.shape[0], device=device)
+        coords_shuffled = coords[perm]
+        pixels_shuffled = pixels[perm]
 
-        total_loss += loss.item()
-        num_batches += 1
+        for i in range(0, coords.shape[0], batch_size):
+            batch_coords = coords_shuffled[i:i+batch_size]
+            batch_pixels = pixels_shuffled[i:i+batch_size]
 
-    return total_loss / num_batches
+            optimizer.zero_grad()
+            pred = model(batch_coords)
+            loss = F.mse_loss(pred, batch_pixels)
+            loss.backward()
+            optimizer.step()
+            scheduler.step()
+
+            total_loss += loss.item()
+            num_batches += 1
+
+        return total_loss / num_batches
 
 
 def main():
@@ -194,7 +205,10 @@ def main():
 
     # Create optimizer
     optimizer = get_optimizer(model, args)
-    steps_per_epoch = (coords.shape[0] + args.batch_size - 1) // args.batch_size
+    if args.batch_size == 0 or args.batch_size >= coords.shape[0]:
+        steps_per_epoch = 1  # Full-batch
+    else:
+        steps_per_epoch = (coords.shape[0] + args.batch_size - 1) // args.batch_size
     scheduler = get_scheduler(optimizer, args, steps_per_epoch)
 
     # LPIPS metric (skip if --no_lpips for faster training)

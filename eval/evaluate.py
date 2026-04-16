@@ -47,15 +47,15 @@ def get_model(arch, saved_args, out_dim=3):
         num_freq = saved_args.get('num_frequencies', 256)
         hidden_dim = saved_args.get('hidden_dim', 256)
         sigma_enc = saved_args.get('sigma', 10.0)
-        scale = saved_args.get('scale', 30.0)
+        gauss_a = saved_args.get('gauss_a', 0.0236)
         return create_model(arch, out_dim=out_dim, num_frequencies=num_freq,
-                           hidden_dim=hidden_dim, sigma_enc=sigma_enc, scale=scale)
+                           hidden_dim=hidden_dim, sigma_enc=sigma_enc, a=gauss_a)
     elif arch == 'gaussian_mlp':
         hidden_dim = saved_args.get('hidden_dim', 300)
         num_layers = saved_args.get('num_layers', 5)
-        scale = saved_args.get('scale', 30.0)
+        gauss_a = saved_args.get('gauss_a', 0.0236)
         return create_model(arch, out_dim=out_dim, hidden_dim=hidden_dim,
-                           num_layers=num_layers, scale=scale)
+                           num_layers=num_layers, a=gauss_a)
     elif arch == 'siren':
         hidden_dim = saved_args.get('hidden_dim', 300)
         num_layers = saved_args.get('num_layers', 5)
