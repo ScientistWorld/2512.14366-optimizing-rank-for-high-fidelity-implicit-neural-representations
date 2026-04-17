@@ -26,5 +26,10 @@
 
 ### [2026-04-17 05:09] - method_runs
 - Cancelled the first repaired compute run after logs showed the Muon trajectory collapsed while the Adam baseline trained normally.
-- Diagnosed an additional implementation mismatch: the local MLPs had one extra hidden-to-hidden Linear layer, giving 272,703 ReLU MLP parameters instead of the paper/reference 182,403.
-- Corrected the INR layer counts and added run-time assertions for the paper's ReLU MLP and ReLU FFN parameter budgets before the next submitted run.
+- Initially interpreted the parameter-count mismatch as an extra hidden-to-hidden layer and submitted a shallower smoke run with assertions.
+- The later official-code audit superseded this interpretation; the shallower smoke run remains useful only as an end-to-end method-runs check.
+
+### [2026-04-17 06:12] - method_runs
+- Completed the fixed-split real-Kodak run end to end: ReLU MLP + Muon improved over ReLU MLP + Adam on `kodim01`, but stayed far below the ReLU FFN + Adam baseline.
+- Audited the paper's released code and found the prior layer-count correction was wrong: the paper's 5-layer MLP has three hidden-to-hidden layers, and the 4-layer FFN has two hidden-to-hidden layers after Fourier features.
+- Restored the paper/official layer counts, switched the next core run to full-batch image fitting, and updated LPIPS to the released code's AlexNet backend.

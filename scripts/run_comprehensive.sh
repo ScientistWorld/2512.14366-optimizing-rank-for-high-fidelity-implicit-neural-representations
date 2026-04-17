@@ -34,7 +34,7 @@ train_model() {
             --muon_lr "$muon_lr" \
             --aux_lr "$aux_lr" \
             $extra_args \
-            --batch_size 4096 \
+            --batch_size 0 \
             --eval_every 1000 \
             --no_lpips \
             --output_dir "$outdir" \
@@ -47,7 +47,7 @@ train_model() {
             --epochs $EPOCHS \
             --lr "$lr" \
             $extra_args \
-            --batch_size 4096 \
+            --batch_size 0 \
             --eval_every 1000 \
             --no_lpips \
             --output_dir "$outdir" \

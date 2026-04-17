@@ -21,7 +21,7 @@ For audio overfitting: Bach Cello Suite audio clip. The scientist may use the pr
 - Coordinates must be normalized to [-1, 1] range
 - Learning rate scheduling: cosine annealing with minimum LR = 10⁻⁶
 - Epochs: 5000 for image/audio experiments
-- Batch size: as large as GPU memory allows (paper uses full batch for small images)
+- Batch size: full-batch image fitting for the primary Kodak experiment unless a run fails from memory limits
 - Hyperparameter selection: select best LR on first image (kodim01.png), then apply to all
 
 ## Compliance Checklist

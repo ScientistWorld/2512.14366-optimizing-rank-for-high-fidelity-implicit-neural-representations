@@ -107,9 +107,9 @@ class ReLU_MLP(INRBase):
         # Input: 2 coords -> hidden_dim
         layers.append(nn.Linear(2, hidden_dim))
         layers.append(nn.ReLU())
-        # Paper's "5-layer MLP" counts the input as a layer, giving
-        # input Linear + (num_layers - 3) hidden Linears + output Linear.
-        for _ in range(num_layers - 3):
+        # Paper/official code use a 5-layer MLP with three hidden-to-hidden
+        # Linear layers between the input projection and output projection.
+        for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             layers.append(nn.ReLU())
         # Output: hidden_dim -> out_dim
@@ -130,8 +130,9 @@ class ReLU_FFN(INRBase):
         # Input: encoded coords -> hidden_dim
         layers.append(nn.Linear(encoded_dim, hidden_dim))
         layers.append(nn.ReLU())
-        # Paper's encoded "4-layer MLP" has one hidden-to-hidden Linear.
-        for _ in range(1):
+        # Paper/official code use a 4-layer encoded MLP with two
+        # hidden-to-hidden Linear layers after Fourier features.
+        for _ in range(2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             layers.append(nn.ReLU())
         # Output: hidden_dim -> out_dim
@@ -156,8 +157,8 @@ class Gaussian_MLP(INRBase):
         layers.append(nn.Linear(2, hidden_dim))
         self._init_layer(layers[-1], fan_in=2)
         layers.append(Gaussian(a=a))
-        # Paper's "5-layer MLP" counts the input as a layer.
-        for _ in range(num_layers - 3):
+        # Keep the same depth convention as the ReLU MLP.
+        for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             self._init_layer(layers[-1], fan_in=hidden_dim)
             layers.append(Gaussian(a=a))
@@ -184,8 +185,8 @@ class SIREN(INRBase):
         layers.append(nn.Linear(2, hidden_dim))
         self._init_first_layer(layers[-1], omega0)
         layers.append(Sin(omega=omega0))
-        # Paper's "5-layer MLP" counts the input as a layer.
-        for _ in range(num_layers - 3):
+        # Keep the same depth convention as the ReLU MLP.
+        for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             self._init_hidden_layer(layers[-1], omega_hidden)
             layers.append(Sin(omega=omega_hidden))
@@ -220,8 +221,8 @@ class Gaussian_FFN(INRBase):
         layers.append(nn.Linear(encoded_dim, hidden_dim))
         self._init_layer(layers[-1], fan_in=encoded_dim)
         layers.append(Gaussian(a=a))
-        # Paper's encoded "4-layer MLP" has one hidden-to-hidden Linear.
-        for _ in range(1):
+        # Keep the same encoded depth convention as the ReLU FFN.
+        for _ in range(2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             self._init_layer(layers[-1], fan_in=hidden_dim)
             layers.append(Gaussian(a=a))
@@ -251,8 +252,8 @@ class WIRE(INRBase):
         layers.append(nn.Linear(2, hidden_dim))
         self._init_first_layer(layers[-1])
         layers.append(WireActivation(sigma=sigma, omega=omega))
-        # Paper's "5-layer MLP" counts the input as a layer.
-        for _ in range(num_layers - 3):
+        # Keep the same depth convention as the ReLU MLP.
+        for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             self._init_hidden_layer(layers[-1])
             layers.append(WireActivation(sigma=sigma, omega=omega))
@@ -285,8 +286,8 @@ class FINER(INRBase):
         layers.append(nn.Linear(2, hidden_dim))
         self._init_first_layer(layers[-1], omega0)
         layers.append(FinerActivation(omega=omega0))
-        # Paper's "5-layer MLP" counts the input as a layer.
-        for _ in range(num_layers - 3):
+        # Keep the same depth convention as the ReLU MLP.
+        for _ in range(num_layers - 2):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             self._init_hidden_layer(layers[-1], omega_hidden)
             layers.append(FinerActivation(omega=omega_hidden))

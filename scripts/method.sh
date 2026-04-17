@@ -24,7 +24,7 @@ python3 -m method.train \
     --num_layers 5 \
     --muon_lr 0.1 \
     --aux_lr 0.003 \
-    --batch_size 4096 \
+    --batch_size 0 \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
@@ -41,7 +41,7 @@ python3 -m method.train \
     --num_frequencies 256 \
     --muon_lr 0.1 \
     --aux_lr 0.01 \
-    --batch_size 4096 \
+    --batch_size 0 \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
@@ -59,7 +59,7 @@ python3 -m method.train \
     --gauss_a 0.0236 \
     --muon_lr 0.01 \
     --aux_lr 0.003 \
-    --batch_size 4096 \
+    --batch_size 0 \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
@@ -78,7 +78,7 @@ python3 -m method.train \
     --omega_hidden 40.0 \
     --muon_lr 0.003 \
     --aux_lr 0.001 \
-    --batch_size 4096 \
+    --batch_size 0 \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
@@ -97,7 +97,7 @@ python3 -m method.train \
     --omega_wire 20.0 \
     --muon_lr 0.01 \
     --aux_lr 0.0003 \
-    --batch_size 4096 \
+    --batch_size 0 \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
@@ -116,7 +116,7 @@ python3 -m method.train \
     --omega_hidden 40.0 \
     --muon_lr 0.001 \
     --aux_lr 0.003 \
-    --batch_size 4096 \
+    --batch_size 0 \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \

@@ -3,8 +3,8 @@ Metrics for INR evaluation: PSNR, SSIM, LPIPS.
 """
 import os
 
-# Compute nodes have no internet, so LPIPS/torchvision must load VGG weights
-# from the cache populated by scripts/download.sh.
+# Compute nodes have no internet, so LPIPS/torchvision must load AlexNet
+# weights from the cache populated by scripts/download.sh.
 os.environ.setdefault('TORCH_HOME', '/home/user/data/downloads/torch')
 
 import torch
@@ -74,9 +74,9 @@ def ssim(img1, img2, window_size=11):
 
 class LPIPSMetric:
     """LPIPS perceptual metric wrapper."""
-    def __init__(self, net='vgg', device='cuda'):
+    def __init__(self, net='alex', device='cuda'):
         self.device = device
-        # Torchvision VGG weights are cached by scripts/download.sh.
+        # Torchvision AlexNet weights are cached by scripts/download.sh.
         self.loss_fn = lpips.LPIPS(net=net).to(device)
         self.loss_fn.eval()
 

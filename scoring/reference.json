@@ -11,20 +11,20 @@
         "param_count": {"higher_is_better": false, "coefficient": -0.1}
       },
       "results": {
-        "relu_mlp_adam": {"type": "baseline", "psnr": 22.83, "ssim": 0.546, "lpips": 0.653, "param_count": 182403},
-        "relu_mlp_muon": {"type": "proposed", "psnr": 30.04, "ssim": 0.813, "lpips": 0.290, "param_count": 182403},
-        "relu_ffn_adam": {"type": "baseline", "psnr": 31.21, "ssim": 0.846, "lpips": 0.192, "param_count": 198403},
-        "relu_ffn_muon": {"type": "proposed", "psnr": 40.34, "ssim": 0.966, "lpips": 0.019, "param_count": 198403},
-        "gaussian_mlp_adam": {"type": "baseline", "psnr": 35.28, "ssim": 0.929, "lpips": 0.059, "param_count": 182403},
-        "gaussian_mlp_muon": {"type": "proposed", "psnr": 40.81, "ssim": 0.978, "lpips": 0.013, "param_count": 182403},
-        "gaussian_ffn_adam": {"type": "baseline", "psnr": 25.20, "ssim": 0.666, "lpips": 0.359, "param_count": 198403},
-        "gaussian_ffn_muon": {"type": "proposed", "psnr": 28.31, "ssim": 0.782, "lpips": 0.206, "param_count": 198403},
-        "siren_adam": {"type": "baseline", "psnr": 39.33, "ssim": 0.965, "lpips": 0.019, "param_count": 182403},
-        "siren_muon": {"type": "proposed", "psnr": 41.43, "ssim": 0.977, "lpips": 0.011, "param_count": 182403},
-        "wire_adam": {"type": "baseline", "psnr": 32.43, "ssim": 0.794, "lpips": 0.224, "param_count": 182403},
-        "wire_muon": {"type": "proposed", "psnr": 42.99, "ssim": 0.986, "lpips": 0.007, "param_count": 182403},
-        "finer_adam": {"type": "baseline", "psnr": 39.87, "ssim": 0.969, "lpips": 0.013, "param_count": 182403},
-        "finer_muon": {"type": "proposed", "psnr": 42.59, "ssim": 0.982, "lpips": 0.005, "param_count": 182403}
+        "relu_mlp_adam": {"type": "baseline", "psnr": 22.83, "ssim": 0.546, "lpips": 0.653, "param_count": 272703},
+        "relu_mlp_muon": {"type": "proposed", "psnr": 30.04, "ssim": 0.813, "lpips": 0.290, "param_count": 272703},
+        "relu_ffn_adam": {"type": "baseline", "psnr": 31.21, "ssim": 0.846, "lpips": 0.192, "param_count": 264195},
+        "relu_ffn_muon": {"type": "proposed", "psnr": 40.34, "ssim": 0.966, "lpips": 0.019, "param_count": 264195},
+        "gaussian_mlp_adam": {"type": "baseline", "psnr": 35.28, "ssim": 0.929, "lpips": 0.059, "param_count": 272703},
+        "gaussian_mlp_muon": {"type": "proposed", "psnr": 40.81, "ssim": 0.978, "lpips": 0.013, "param_count": 272703},
+        "gaussian_ffn_adam": {"type": "baseline", "psnr": 25.20, "ssim": 0.666, "lpips": 0.359, "param_count": 264195},
+        "gaussian_ffn_muon": {"type": "proposed", "psnr": 28.31, "ssim": 0.782, "lpips": 0.206, "param_count": 264195},
+        "siren_adam": {"type": "baseline", "psnr": 39.33, "ssim": 0.965, "lpips": 0.019, "param_count": 272703},
+        "siren_muon": {"type": "proposed", "psnr": 41.43, "ssim": 0.977, "lpips": 0.011, "param_count": 272703},
+        "wire_adam": {"type": "baseline", "psnr": 32.43, "ssim": 0.794, "lpips": 0.224, "param_count": 272703},
+        "wire_muon": {"type": "proposed", "psnr": 42.99, "ssim": 0.986, "lpips": 0.007, "param_count": 272703},
+        "finer_adam": {"type": "baseline", "psnr": 39.87, "ssim": 0.969, "lpips": 0.013, "param_count": 272703},
+        "finer_muon": {"type": "proposed", "psnr": 42.59, "ssim": 0.982, "lpips": 0.005, "param_count": 272703}
       }
     },
     "image_overfitting_core_claim": {
@@ -37,9 +37,9 @@
         "param_count": {"higher_is_better": false, "coefficient": -0.1}
       },
       "results": {
-        "relu_mlp_adam": {"type": "baseline", "psnr": 22.83, "lpips": 0.653, "param_count": 182403},
-        "relu_mlp_muon": {"type": "proposed", "psnr": 30.04, "lpips": 0.290, "param_count": 182403},
-        "relu_ffn_adam": {"type": "baseline", "psnr": 31.21, "lpips": 0.192, "param_count": 198403}
+        "relu_mlp_adam": {"type": "baseline", "psnr": 22.83, "lpips": 0.653, "param_count": 272703},
+        "relu_mlp_muon": {"type": "proposed", "psnr": 30.04, "lpips": 0.290, "param_count": 272703},
+        "relu_ffn_adam": {"type": "baseline", "psnr": 31.21, "lpips": 0.192, "param_count": 264195}
       }
     }
   }

@@ -20,7 +20,7 @@ python3 -m method.train \
     --hidden_dim 300 \
     --num_layers 5 \
     --lr 0.003 \
-    --batch_size 4096 \
+    --batch_size 0 \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
@@ -36,7 +36,7 @@ python3 -m method.train \
     --hidden_dim 256 \
     --num_frequencies 256 \
     --lr 0.003 \
-    --batch_size 4096 \
+    --batch_size 0 \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
@@ -54,7 +54,7 @@ python3 -m method.train \
     --omega0 40.0 \
     --omega_hidden 40.0 \
     --lr 0.001 \
-    --batch_size 4096 \
+    --batch_size 0 \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \

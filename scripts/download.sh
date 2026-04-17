@@ -1,12 +1,12 @@
 #!/bin/bash
 # Download all data and models needed for this environment.
 #
-# Estimated total download size: ~544 MB
-# Estimated disk usage after extraction: ~544 MB
+# Estimated total download size: ~777 MB
+# Estimated disk usage after extraction: ~777 MB
 #
 # Kodak dataset (24 images) is fetched from the original r0k.us host used
 # by the paper's citation.
-# VGG16 weights are cached for LPIPS because compute nodes have no internet.
+# AlexNet weights are cached for LPIPS because compute nodes have no internet.
 #
 # Bach audio is also GENERATED as synthetic multi-frequency audio.
 #
@@ -26,15 +26,15 @@ for i in $(seq -w 1 24); do
     fi
 done
 
-# Cache torchvision VGG16 weights used by LPIPS(net='vgg').
+# Cache torchvision AlexNet weights used by LPIPS(net='alex').
 TORCH_WEIGHT_DIR="data/downloads/torch/hub/checkpoints"
 mkdir -p "$TORCH_WEIGHT_DIR"
-VGG16_WEIGHT="$TORCH_WEIGHT_DIR/vgg16-397923af.pth"
-if [ ! -s "$VGG16_WEIGHT" ]; then
-    echo "Downloading VGG16 weights for LPIPS..."
+ALEXNET_WEIGHT="$TORCH_WEIGHT_DIR/alexnet-owt-7be5be79.pth"
+if [ ! -s "$ALEXNET_WEIGHT" ]; then
+    echo "Downloading AlexNet weights for LPIPS..."
     curl -L -f --retry 3 --connect-timeout 20 \
-        -o "$VGG16_WEIGHT" \
-        "https://download.pytorch.org/models/vgg16-397923af.pth"
+        -o "$ALEXNET_WEIGHT" \
+        "https://download.pytorch.org/models/alexnet-owt-7be5be79.pth"
 fi
 
 # Generate synthetic Bach audio

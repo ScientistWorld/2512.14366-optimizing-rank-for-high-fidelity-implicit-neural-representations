@@ -7,7 +7,7 @@ All metrics are computed between the ground truth signal and the INR reconstruct
 ### Image Representation
 - **PSNR** (Peak Signal-to-Noise Ratio, dB): Higher is better. Measures pixel-level reconstruction quality.
 - **SSIM** (Structural Similarity Index): Higher is better (0-1 scale). Measures structural fidelity.
-- **LPIPS** (Learned Perceptual Image Patch Similarity): Lower is better (0-1 scale). Measures perceptual similarity using a pretrained VGG network.
+- **LPIPS** (Learned Perceptual Image Patch Similarity): Lower is better (0-1 scale). Measures perceptual similarity using a pretrained AlexNet network, matching the paper's released image-fitting code.
 
 ### Audio Representation
 - **SNR** (Signal-to-Noise Ratio, dB): Higher is better. Measures reconstruction quality in the signal domain.

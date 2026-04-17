@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Train corrected hidden-layer-only Muon core claim on real Kodak kodim01, evaluate artifact-backed scores, and validate schema."
+notes: "Train paper-depth full-batch Kodak kodim01 core claim with hidden-layer-only Muon, evaluate AlexNet LPIPS artifacts, and validate schema."

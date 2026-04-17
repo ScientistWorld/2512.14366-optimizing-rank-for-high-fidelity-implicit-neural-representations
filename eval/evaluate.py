@@ -86,7 +86,7 @@ class LPIPSMetric:
     def __init__(self, device):
         import lpips
         self.device = device
-        self.loss_fn = lpips.LPIPS(net='vgg').to(device)
+        self.loss_fn = lpips.LPIPS(net='alex').to(device)
         self.loss_fn.eval()
 
     def __call__(self, pred, target):
