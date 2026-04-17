@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Expand core Kodak comparison to kodim01-kodim06 with full-batch paper-depth Adam/Muon runs and aggregate artifact-backed scores."
+milestone: core_claim_plus
+notes: "Extend the resumable full-batch Kodak core comparison from kodim01-kodim06 to kodim01-kodim12 and aggregate artifact-backed scores."

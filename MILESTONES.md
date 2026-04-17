@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -39,3 +39,9 @@
 - ReLU MLP + Muon reached PSNR 26.42, SSIM 0.7848, LPIPS 0.3329 at 272,703 parameters, versus ReLU MLP + Adam at PSNR 19.96, SSIM 0.3271, LPIPS 0.8194 with the same parameter count.
 - ReLU FFN + Adam reached PSNR 29.96, SSIM 0.9079, LPIPS 0.1207 at 264,195 parameters, so the reproduced Muon MLP substantially closes the gap while preserving the paper's parameter-count constraint.
 - `python3 validate.py --compare` passed on the compute node; the next job expands the same comparison to `kodim01` through `kodim06` for `core_claim_plus`.
+
+### [2026-04-17 06:52] - core_claim_plus
+- Completed the six-image real-Kodak expansion on `kodim01` through `kodim06` with the same paper-depth, full-batch protocol.
+- Aggregate ReLU MLP + Muon reached PSNR 29.53, SSIM 0.8196, LPIPS 0.2893 at 272,703 parameters, versus ReLU MLP + Adam at PSNR 23.10, SSIM 0.5188, LPIPS 0.6526 with the same parameter count.
+- ReLU FFN + Adam reached PSNR 33.38, SSIM 0.9191, LPIPS 0.1022 at 264,195 parameters; Muon preserved the paper's optimizer-only parameter constraint and reproduced the expected ordering on multiple images.
+- `python3 validate.py --compare` passed on the compute node; the next job extends the same cached-artifact run to `kodim12`.
