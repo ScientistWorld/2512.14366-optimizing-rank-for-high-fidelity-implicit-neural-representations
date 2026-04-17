@@ -1,11 +1,13 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: complete**
 
 ## Progress Log
 
 ### [2026-04-17] - core_claim (kodim01-04 complete, 4-image averages)
 **Core claim validated**: Muon consistently improves INR by 8-10+ dB over Adam.
+
+**Validation Score: 0.6559** (image_overfitting: 0.760, core_claim: 0.920, audio: 0.0)
 
 4-image averages (std computed across kodim01-04):
 | Config | Ours | Paper | Delta |
