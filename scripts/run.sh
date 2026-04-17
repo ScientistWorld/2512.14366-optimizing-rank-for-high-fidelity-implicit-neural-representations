@@ -6,6 +6,7 @@ set -e
 cd /home/user
 
 CORE_DIR="checkpoints/fixed_core/kodim01"
+rm -rf "$CORE_DIR"
 mkdir -p "$CORE_DIR"
 
 echo "=== Verifying Muon parameter split ==="
@@ -20,11 +21,20 @@ class Args:
 
 model = create_model('relu_mlp', hidden_dim=300, num_layers=5, out_dim=3)
 optimizer = get_optimizer(model, Args())
+num_params = sum(p.numel() for p in model.parameters())
 muon_shapes = [tuple(p.shape) for p in optimizer.param_groups[0]['params']]
 aux_shapes = [tuple(p.shape) for p in optimizer.param_groups[1]['params']]
+print('ReLU MLP params:', num_params)
 print('Muon group:', muon_shapes)
 print('Aux Adam group count:', len(aux_shapes))
-assert muon_shapes == [(300, 300), (300, 300), (300, 300)]
+assert num_params == 182403
+assert muon_shapes == [(300, 300), (300, 300)]
+assert len(aux_shapes) == 6
+
+ffn = create_model('relu_ffn', hidden_dim=256, num_frequencies=256, out_dim=3)
+ffn_params = sum(p.numel() for p in ffn.parameters())
+print('ReLU FFN params:', ffn_params)
+assert ffn_params == 198403
 PY
 
 echo "=== Training ReLU MLP + Adam baseline on real Kodak kodim01 ==="

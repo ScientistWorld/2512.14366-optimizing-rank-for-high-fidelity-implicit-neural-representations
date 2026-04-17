@@ -23,3 +23,8 @@
 - Fixed the optimizer routing so only hidden Linear weights use Muon and auxiliary Adam handles input/output weights and biases, matching the paper.
 - Replaced the synthetic Kodak substitute with the real Kodak image suite from the verified `r0k.us` source.
 - Prepared a new compute job to regenerate the core-claim scores from scratch on real Kodak `kodim01`.
+
+### [2026-04-17 05:09] - method_runs
+- Cancelled the first repaired compute run after logs showed the Muon trajectory collapsed while the Adam baseline trained normally.
+- Diagnosed an additional implementation mismatch: the local MLPs had one extra hidden-to-hidden Linear layer, giving 272,703 ReLU MLP parameters instead of the paper/reference 182,403.
+- Corrected the INR layer counts and added run-time assertions for the paper's ReLU MLP and ReLU FFN parameter budgets before the next submitted run.
