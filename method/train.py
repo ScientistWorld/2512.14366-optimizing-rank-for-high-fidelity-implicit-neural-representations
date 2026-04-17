@@ -117,7 +117,7 @@ def get_optimizer(model, args):
         return Muon(
             param_groups,
             weight_decay=getattr(args, 'weight_decay', 0.0),
-            beta=0.95,
+            beta=0.9,
             nesterov=True,
             ns_steps=5,
             adam_betas=(0.9, 0.999),

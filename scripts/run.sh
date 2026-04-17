@@ -1,11 +1,12 @@
 #!/bin/bash
-# Expand the core Kodak image-overfitting claim after the audit fixes:
+# Regenerate the core Kodak image-overfitting claim after the audit fixes:
 # paper/official layer depths, full-batch image fitting, and Muon only on
 # hidden-layer weights with input/output weights and biases handled by Adam.
+# This writes a fresh artifact tree after aligning Muon's beta to Appendix A.
 set -e
 cd /home/user
 
-CORE_ROOT="checkpoints/core_fullbatch"
+CORE_ROOT="checkpoints/core_fullbatch_beta09"
 mkdir -p "$CORE_ROOT"
 
 echo "=== Verifying Muon parameter split ==="
@@ -29,6 +30,8 @@ print('Aux Adam group count:', len(aux_shapes))
 assert num_params == 272703
 assert muon_shapes == [(300, 300), (300, 300), (300, 300)]
 assert len(aux_shapes) == 7
+assert optimizer.param_groups[0]['beta'] == 0.9
+assert optimizer.param_groups[1]['adam_betas'] == (0.9, 0.999)
 
 ffn = create_model('relu_ffn', hidden_dim=256, num_frequencies=256, out_dim=3)
 ffn_params = sum(p.numel() for p in ffn.parameters())
@@ -102,15 +105,13 @@ train_if_missing() {
 }
 
 for image_id in \
-    kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 \
-    kodim07 kodim08 kodim09 kodim10 kodim11 kodim12 \
-    kodim13 kodim14 kodim15 kodim16 kodim17 kodim18; do
+    kodim01 kodim02 kodim03 kodim04 kodim05 kodim06; do
     train_if_missing "$image_id" relu_mlp adam
     train_if_missing "$image_id" relu_mlp muon
     train_if_missing "$image_id" relu_ffn adam
 done
 
-echo "=== Evaluating expanded core-claim artifacts ==="
+echo "=== Evaluating beta-0.9 core-claim artifacts ==="
 bash scripts/evaluate.sh "$CORE_ROOT" scoring/scores.json
 
 echo "=== Validating workspace ==="

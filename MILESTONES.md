@@ -51,3 +51,8 @@
 - Aggregate ReLU MLP + Muon reached PSNR 30.53, SSIM 0.8453, LPIPS 0.2718 at 272,703 parameters, versus ReLU MLP + Adam at PSNR 22.73, SSIM 0.5423, LPIPS 0.6548 with the same parameter count.
 - ReLU FFN + Adam reached PSNR 33.78, SSIM 0.9205, LPIPS 0.1007 at 264,195 parameters; the ReLU MLP Muon score is now within the same scale as the paper's full Kodak average while preserving the parameter constraint.
 - `python3 validate.py --compare` passed on the compute node; the next job extends the same cached-artifact run to `kodim18`.
+
+### [2026-04-17 10:44] - core_claim_plus
+- The queued `kodim18` expansion was cancelled before it started, so it produced no new artifacts.
+- Corrected Muon's momentum beta from 0.95 to 0.9 and the default auxiliary Adam betas to `(0.9, 0.999)`, matching Appendix A.
+- Prepared a fresh `checkpoints/core_fullbatch_beta09` six-image rerun so the corrected optimizer results are not mixed with earlier artifacts.

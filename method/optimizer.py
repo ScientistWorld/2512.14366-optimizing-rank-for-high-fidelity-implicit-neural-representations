@@ -27,7 +27,7 @@ def zeropower_via_newtonschulz5(G, steps=5):
     return X.float()
 
 
-def muon_update(grad, momentum, beta=0.95, ns_steps=5, nesterov=True):
+def muon_update(grad, momentum, beta=0.9, ns_steps=5, nesterov=True):
     """
     Muon update for a single 2D parameter matrix.
     1. Update momentum: m = lerp(m, grad, 1-beta)  [SGD momentum]
@@ -65,8 +65,8 @@ class Muon(Optimizer):
     The optimizer state tracks step counts for bias correction in Adam.
     """
     def __init__(self, param_groups, lr=0.02, weight_decay=0.0,
-                 beta=0.95, nesterov=True, ns_steps=5,
-                 adam_betas=(0.9, 0.95), adam_eps=1e-10):
+                 beta=0.9, nesterov=True, ns_steps=5,
+                 adam_betas=(0.9, 0.999), adam_eps=1e-10):
         defaults = dict(
             lr=lr, weight_decay=weight_decay, beta=beta,
             nesterov=nesterov, ns_steps=ns_steps,

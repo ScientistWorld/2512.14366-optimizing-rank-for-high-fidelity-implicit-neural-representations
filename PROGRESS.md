@@ -2,7 +2,7 @@
 
 ## Current Status
 
-Current milestone is `core_claim_plus`. The latest compute job reproduced the paper's central image-overfitting claim on real Kodak `kodim01` through `kodim12` with the corrected hidden-weight-only Muon split, paper/official layer counts, full-batch optimization, and AlexNet LPIPS. The next submitted job extends the same resumable run to `kodim18`, keeping each tranche small enough for the observed one-hour job limit.
+Current milestone is `core_claim_plus`. The latest completed compute job reproduced the paper's central image-overfitting claim on real Kodak `kodim01` through `kodim12` with the corrected hidden-weight-only Muon split, paper/official layer counts, full-batch optimization, and AlexNet LPIPS. A queued `kodim18` expansion was cancelled before it started, and the next submitted job instead regenerates the six-image core comparison in a fresh artifact tree after aligning Muon's momentum beta to the paper's Appendix A value of 0.9.
 
 ## What Works
 
@@ -18,6 +18,7 @@ Current milestone is `core_claim_plus`. The latest compute job reproduced the pa
 - `eval/evaluate.py` no longer imports `method/`; it evaluates JSON records that point to target and prediction images.
 - `method/train.py` now routes only hidden Linear weight matrices to Muon; input/output weights, encodings, and biases stay on auxiliary Adam as specified in the paper.
 - `method/optimizer.py` now honors the explicit `use_muon` parameter-group flag instead of reclassifying every 2D tensor internally.
+- `method/optimizer.py` and `method/train.py` now use Muon beta 0.9 and auxiliary Adam betas `(0.9, 0.999)`, matching Appendix A.
 - `method/inr.py` now keeps FINER's input-dependent frequency modulation in the autograd graph.
 - `method/inr.py` now uses the paper/released-code layer-count convention: the 5-layer ReLU MLP has three hidden-to-hidden layers (272,703 parameters) and the 4-layer ReLU FFN has two hidden-to-hidden layers after Fourier features (264,195 parameters).
 - `method/metrics.py` and `eval/evaluate.py` now use LPIPS with the AlexNet backbone, matching the paper's released image-fitting code; `scripts/download.sh` caches the required AlexNet weights for offline compute nodes.
@@ -27,8 +28,8 @@ Current milestone is `core_claim_plus`. The latest compute job reproduced the pa
 
 ## Deviations from Paper
 
-- The current core claim is reproduced on twelve Kodak images, not the full 24-image Kodak average from Table 1.
-- The next job expands to an eighteen-image Kodak subset while keeping the paper's model sizes, optimizer routing, full-batch image fitting, and LPIPS backend.
+- The completed core claim was reproduced on twelve Kodak images, not the full 24-image Kodak average from Table 1.
+- The next job reruns the first six Kodak images in `checkpoints/core_fullbatch_beta09` after the Muon beta correction, keeping the paper's model sizes, optimizer routing, full-batch image fitting, and LPIPS backend.
 - Audio, SDF, CT, SISR, and NeRF experiments are documented from the paper but not reproduced in this workspace yet.
 - `/home/user/shared/datasets` was read-only in this session, so the real Kodak files were stored directly in tracked `data/kodak`; `scripts/download.sh` contains the verified original fetch URLs for fresh clones.
 
@@ -44,10 +45,10 @@ This supports `core_claim_plus`: Muon substantially improves a vanilla ReLU MLP 
 
 ## Next Submitted Job
 
-The next job reuses existing `kodim01` through `kodim12` records and trains the same three core comparison methods on `kodim13` through `kodim18`. It skips any record already present, evaluates all artifacts under `checkpoints/core_fullbatch`, writes `scoring/scores.json`, and runs `python3 validate.py --compare`.
+The previous expansion job was cancelled while still queued, so it produced no new artifacts. The next job trains the same three core comparison methods on `kodim01` through `kodim06` under `checkpoints/core_fullbatch_beta09`, evaluates that fresh artifact tree, writes `scoring/scores.json`, and runs `python3 validate.py --compare`.
 
 ## What Remains
 
-- Complete the eighteen-image Kodak expansion.
-- Optionally continue in six-image tranches to the full 24-image Kodak benchmark from Table 1.
+- Complete the beta-0.9 six-image Kodak rerun and compare it with the earlier twelve-image aggregate.
+- Continue in six-image tranches to `kodim12`, `kodim18`, and optionally the full 24-image Kodak benchmark from Table 1.
 - Optionally add audio overfitting as a secondary modality.
