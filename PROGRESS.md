@@ -2,7 +2,7 @@
 
 ## Current Status
 
-Current milestone is `core_claim_plus`. The latest completed compute job reproduced the paper's central image-overfitting claim on real Kodak `kodim01` through `kodim12` with the corrected hidden-weight-only Muon split, paper/official layer counts, full-batch optimization, and AlexNet LPIPS. A queued `kodim18` expansion was cancelled before it started, and the next submitted job instead regenerates the six-image core comparison in a fresh artifact tree after aligning Muon's momentum beta to the paper's Appendix A value of 0.9.
+Current milestone is `method_runs` after continuation-audit reset. The latest completed compute job reproduced the paper's central image-overfitting claim on real Kodak `kodim01` through `kodim12` with the corrected hidden-weight-only Muon split, paper/official layer counts, full-batch optimization, and AlexNet LPIPS, but those artifacts predate the beta-0.9 correction. A queued `kodim18` expansion was cancelled before it started, and the next submitted job regenerates the six-image core comparison in a fresh artifact tree after aligning Muon's momentum beta to the paper's Appendix A value of 0.9.
 
 ## What Works
 
@@ -41,7 +41,7 @@ Job `b35f5787-40a` completed successfully on real Kodak `kodim01` through `kodim
 - ReLU MLP + Muon: PSNR 30.53, SSIM 0.8453, LPIPS 0.2718, 272,703 parameters
 - ReLU FFN + Adam: PSNR 33.78, SSIM 0.9205, LPIPS 0.1007, 264,195 parameters
 
-This supports `core_claim_plus`: Muon substantially improves a vanilla ReLU MLP over Adam at the same parameter count on multiple images and moves it close to the ReLU Fourier-feature baseline, without increasing the ReLU MLP parameter budget. The twelve-image aggregate is numerically close to the paper's Table 1 Kodak averages for the two ReLU MLP methods.
+This historically supported `core_claim_plus`: Muon substantially improved a vanilla ReLU MLP over Adam at the same parameter count on multiple images and moved it close to the ReLU Fourier-feature baseline, without increasing the ReLU MLP parameter budget. Because the active implementation now uses the paper's beta-0.9 setting, fresh beta-0.9 artifacts are required before restoring `core_claim`.
 
 ## Next Submitted Job
 

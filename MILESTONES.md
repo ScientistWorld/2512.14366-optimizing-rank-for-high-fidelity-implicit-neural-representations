@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -56,3 +56,8 @@
 - The queued `kodim18` expansion was cancelled before it started, so it produced no new artifacts.
 - Corrected Muon's momentum beta from 0.95 to 0.9 and the default auxiliary Adam betas to `(0.9, 0.999)`, matching Appendix A.
 - Prepared a fresh `checkpoints/core_fullbatch_beta09` six-image rerun so the corrected optimizer results are not mixed with earlier artifacts.
+
+### [2026-04-17 10:48] - method_runs
+- Continuation audit reset the active milestone below the prior `core_claim` as required.
+- The implementation is real and method-specific, and the previous scores are plausible, but the current beta-0.9 method has not yet produced fresh compute-node scores.
+- Submitting a beta-0.9 six-image Kodak run to restore `core_claim` or `core_claim_plus` from corrected artifacts.

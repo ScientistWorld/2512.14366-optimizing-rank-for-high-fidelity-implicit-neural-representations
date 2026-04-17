@@ -12,20 +12,10 @@ cd /home/user
 
 echo "=== End-to-End INR Reproduction ==="
 
-# Step 1: Run baselines
-echo ""
-echo "=== Step 1: Running baselines (Adam optimizer) ==="
-bash scripts/baseline.sh
-
-# Step 2: Run Muon method
-echo ""
-echo "=== Step 2: Running Muon method ==="
-bash scripts/method.sh
-
-# Step 3: Final evaluation and scoring
-echo ""
-echo "=== Step 3: Final scoring ==="
-bash scripts/evaluate.sh checkpoints scoring/scores.json
+# scripts/run.sh is the canonical audited core-claim reproduction:
+# real Kodak images, paper-depth models, full-batch training, Muon beta=0.9,
+# artifact-backed evaluation, and scoring/validation at the end.
+bash scripts/run.sh
 
 echo ""
 echo "=== Reproduction complete ==="

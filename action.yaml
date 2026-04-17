@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: core_claim_plus
+milestone: method_runs
 notes: "Rerun the six-image Kodak core comparison after aligning Muon momentum beta to the paper Appendix A value of 0.9, using fresh beta09 artifacts."
