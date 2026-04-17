@@ -45,3 +45,9 @@
 - Aggregate ReLU MLP + Muon reached PSNR 29.53, SSIM 0.8196, LPIPS 0.2893 at 272,703 parameters, versus ReLU MLP + Adam at PSNR 23.10, SSIM 0.5188, LPIPS 0.6526 with the same parameter count.
 - ReLU FFN + Adam reached PSNR 33.38, SSIM 0.9191, LPIPS 0.1022 at 264,195 parameters; Muon preserved the paper's optimizer-only parameter constraint and reproduced the expected ordering on multiple images.
 - `python3 validate.py --compare` passed on the compute node; the next job extends the same cached-artifact run to `kodim12`.
+
+### [2026-04-17 07:40] - core_claim_plus
+- Completed the twelve-image real-Kodak expansion on `kodim01` through `kodim12`.
+- Aggregate ReLU MLP + Muon reached PSNR 30.53, SSIM 0.8453, LPIPS 0.2718 at 272,703 parameters, versus ReLU MLP + Adam at PSNR 22.73, SSIM 0.5423, LPIPS 0.6548 with the same parameter count.
+- ReLU FFN + Adam reached PSNR 33.78, SSIM 0.9205, LPIPS 0.1007 at 264,195 parameters; the ReLU MLP Muon score is now within the same scale as the paper's full Kodak average while preserving the parameter constraint.
+- `python3 validate.py --compare` passed on the compute node; the next job extends the same cached-artifact run to `kodim18`.

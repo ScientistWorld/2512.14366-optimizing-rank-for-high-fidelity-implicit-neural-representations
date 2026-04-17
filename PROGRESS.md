@@ -2,7 +2,7 @@
 
 ## Current Status
 
-Current milestone is `core_claim_plus`. The latest compute job reproduced the paper's central image-overfitting claim on real Kodak `kodim01` through `kodim06` with the corrected hidden-weight-only Muon split, paper/official layer counts, full-batch optimization, and AlexNet LPIPS. The next submitted job extends the same resumable run to `kodim12`, keeping each tranche small enough for the observed one-hour job limit.
+Current milestone is `core_claim_plus`. The latest compute job reproduced the paper's central image-overfitting claim on real Kodak `kodim01` through `kodim12` with the corrected hidden-weight-only Muon split, paper/official layer counts, full-batch optimization, and AlexNet LPIPS. The next submitted job extends the same resumable run to `kodim18`, keeping each tranche small enough for the observed one-hour job limit.
 
 ## What Works
 
@@ -27,27 +27,27 @@ Current milestone is `core_claim_plus`. The latest compute job reproduced the pa
 
 ## Deviations from Paper
 
-- The current core claim is reproduced on six Kodak images, not the full 24-image Kodak average from Table 1.
-- The next job expands to a twelve-image Kodak subset while keeping the paper's model sizes, optimizer routing, full-batch image fitting, and LPIPS backend.
+- The current core claim is reproduced on twelve Kodak images, not the full 24-image Kodak average from Table 1.
+- The next job expands to an eighteen-image Kodak subset while keeping the paper's model sizes, optimizer routing, full-batch image fitting, and LPIPS backend.
 - Audio, SDF, CT, SISR, and NeRF experiments are documented from the paper but not reproduced in this workspace yet.
 - `/home/user/shared/datasets` was read-only in this session, so the real Kodak files were stored directly in tracked `data/kodak`; `scripts/download.sh` contains the verified original fetch URLs for fresh clones.
 
 ## Latest Compute Result
 
-Job `a2a5f478-ff7` completed successfully on real Kodak `kodim01` through `kodim06` with the corrected paper-depth full-batch setup:
+Job `b35f5787-40a` completed successfully on real Kodak `kodim01` through `kodim12` with the corrected paper-depth full-batch setup:
 
-- ReLU MLP + Adam: PSNR 23.10, SSIM 0.5188, LPIPS 0.6526, 272,703 parameters
-- ReLU MLP + Muon: PSNR 29.53, SSIM 0.8196, LPIPS 0.2893, 272,703 parameters
-- ReLU FFN + Adam: PSNR 33.38, SSIM 0.9191, LPIPS 0.1022, 264,195 parameters
+- ReLU MLP + Adam: PSNR 22.73, SSIM 0.5423, LPIPS 0.6548, 272,703 parameters
+- ReLU MLP + Muon: PSNR 30.53, SSIM 0.8453, LPIPS 0.2718, 272,703 parameters
+- ReLU FFN + Adam: PSNR 33.78, SSIM 0.9205, LPIPS 0.1007, 264,195 parameters
 
-This supports `core_claim_plus`: Muon substantially improves a vanilla ReLU MLP over Adam at the same parameter count on multiple images and moves it close to the ReLU Fourier-feature baseline, without increasing the ReLU MLP parameter budget. The six-image aggregate is numerically close to the paper's Table 1 Kodak averages for the two ReLU MLP methods.
+This supports `core_claim_plus`: Muon substantially improves a vanilla ReLU MLP over Adam at the same parameter count on multiple images and moves it close to the ReLU Fourier-feature baseline, without increasing the ReLU MLP parameter budget. The twelve-image aggregate is numerically close to the paper's Table 1 Kodak averages for the two ReLU MLP methods.
 
 ## Next Submitted Job
 
-The next job reuses existing `kodim01` through `kodim06` records and trains the same three core comparison methods on `kodim07` through `kodim12`. It skips any record already present, evaluates all artifacts under `checkpoints/core_fullbatch`, writes `scoring/scores.json`, and runs `python3 validate.py --compare`.
+The next job reuses existing `kodim01` through `kodim12` records and trains the same three core comparison methods on `kodim13` through `kodim18`. It skips any record already present, evaluates all artifacts under `checkpoints/core_fullbatch`, writes `scoring/scores.json`, and runs `python3 validate.py --compare`.
 
 ## What Remains
 
-- Complete the twelve-image Kodak expansion.
+- Complete the eighteen-image Kodak expansion.
 - Optionally continue in six-image tranches to the full 24-image Kodak benchmark from Table 1.
 - Optionally add audio overfitting as a secondary modality.

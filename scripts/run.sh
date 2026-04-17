@@ -103,7 +103,8 @@ train_if_missing() {
 
 for image_id in \
     kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 \
-    kodim07 kodim08 kodim09 kodim10 kodim11 kodim12; do
+    kodim07 kodim08 kodim09 kodim10 kodim11 kodim12 \
+    kodim13 kodim14 kodim15 kodim16 kodim17 kodim18; do
     train_if_missing "$image_id" relu_mlp adam
     train_if_missing "$image_id" relu_mlp muon
     train_if_missing "$image_id" relu_ffn adam
