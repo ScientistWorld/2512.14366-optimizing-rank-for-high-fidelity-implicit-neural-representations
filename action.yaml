@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Kodim01 only (14 configs). relu_mlp+Muon lr=0.02 validated, paper Table 7 LRs for rest. FINER bias=1/sqrt(2). SIREN omega in forward. Includes eval at end."
+notes: "Kodim01 complete (exit 0, all 14 configs). Now submitting kodim02-05 batch. Same configs. Scores from kodim01 already in scoring/scores.json."

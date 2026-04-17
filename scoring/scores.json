@@ -81,9 +81,9 @@
           "num_images": 1
         },
         "wire_muon": {
-          "psnr": 14.43,
-          "ssim": 0.186,
-          "lpips": 0.9375,
+          "psnr": 32.41,
+          "ssim": 0.938,
+          "lpips": 0.1347,
           "num_images": 1
         }
       }
