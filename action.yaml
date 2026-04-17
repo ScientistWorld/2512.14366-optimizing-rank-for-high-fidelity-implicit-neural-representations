@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: pending
 gpus: 1
 test: false
-milestone: core_claim
-notes: "All 5 images complete. Final 5-image averages: Muon beats Adam across all configs. Core claim validated. Score: 0.6559 (image: 0.760, core: 0.920, audio: 0.0). Remaining: audio experiments and full 24-image Kodak eval."
+milestone: method_runs
+notes: ""
