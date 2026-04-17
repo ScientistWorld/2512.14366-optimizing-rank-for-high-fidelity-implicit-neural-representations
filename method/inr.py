@@ -49,8 +49,7 @@ class FinerActivation(nn.Module):
         self.omega = omega
 
     def forward(self, x):
-        with torch.no_grad():
-            scale = torch.abs(x) + 1
+        scale = torch.abs(x) + 1
         return torch.sin(self.omega * scale * x)
 
 

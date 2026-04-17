@@ -17,3 +17,9 @@
 - Reworked evaluation so `eval/` scores saved prediction artifacts without importing `method/`.
 - Added checkpoint export code to render legacy method checkpoints into reusable prediction records.
 - Updated scoring files so every target has matching reference and reproduced score entries, including the parameter-count constraint.
+
+### [2026-04-17 04:40] - method_runs
+- Audited the continuation workspace and found the previous Muon parameter split was too broad: input/output weight matrices were also receiving Muon updates.
+- Fixed the optimizer routing so only hidden Linear weights use Muon and auxiliary Adam handles input/output weights and biases, matching the paper.
+- Replaced the synthetic Kodak substitute with the real Kodak image suite from the verified `r0k.us` source.
+- Prepared a new compute job to regenerate the core-claim scores from scratch on real Kodak `kodim01`.

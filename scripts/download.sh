@@ -1,15 +1,12 @@
 #!/bin/bash
 # Download all data and models needed for this environment.
 #
-# Estimated total download size: ~25 MB
-# Estimated disk usage after extraction: ~25 MB
+# Estimated total download size: ~544 MB
+# Estimated disk usage after extraction: ~544 MB
 #
-# Kodak dataset (24 images) is GENERATED from synthetic noise patterns.
-# This is because the original Kodak dataset URL (r0k.us) is unreachable.
-# The synthetic dataset preserves the key properties needed for INR benchmarking:
-# - Multiple frequency content (low, medium, high)
-# - Natural-looking texture patterns
-# - 24 images with varying complexity
+# Kodak dataset (24 images) is fetched from the original r0k.us host used
+# by the paper's citation.
+# VGG16 weights are cached for LPIPS because compute nodes have no internet.
 #
 # Bach audio is also GENERATED as synthetic multi-frequency audio.
 #
@@ -17,13 +14,27 @@ set -e
 
 cd "$(dirname "$0")/.."
 
-# Generate synthetic Kodak dataset (substitute for unavailable Kodak URL)
+# Download Kodak image suite.
 KODAK_DIR="data/kodak"
-if [ ! -d "$KODAK_DIR" ] || [ $(ls -1 "$KODAK_DIR"/*.png 2>/dev/null | wc -l) -lt 24 ]; then
-    echo "Generating synthetic Kodak dataset..."
-    PYTHONPATH=/dev/shm/pkgs python3 data/generate_dataset.py "$KODAK_DIR"
-else
-    echo "Kodak dataset already exists ($KODAK_DIR), skipping generation."
+mkdir -p "$KODAK_DIR"
+for i in $(seq -w 1 24); do
+    target="$KODAK_DIR/kodim${i}.png"
+    url="https://r0k.us/graphics/kodak/kodak/kodim${i}.png"
+    if [ ! -s "$target" ]; then
+        echo "Downloading $target..."
+        curl -L -f --retry 3 --connect-timeout 20 -o "$target" "$url"
+    fi
+done
+
+# Cache torchvision VGG16 weights used by LPIPS(net='vgg').
+TORCH_WEIGHT_DIR="data/downloads/torch/hub/checkpoints"
+mkdir -p "$TORCH_WEIGHT_DIR"
+VGG16_WEIGHT="$TORCH_WEIGHT_DIR/vgg16-397923af.pth"
+if [ ! -s "$VGG16_WEIGHT" ]; then
+    echo "Downloading VGG16 weights for LPIPS..."
+    curl -L -f --retry 3 --connect-timeout 20 \
+        -o "$VGG16_WEIGHT" \
+        "https://download.pytorch.org/models/vgg16-397923af.pth"
 fi
 
 # Generate synthetic Bach audio

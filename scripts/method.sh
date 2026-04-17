@@ -22,7 +22,7 @@ python3 -m method.train \
     --epochs 5000 \
     --hidden_dim 300 \
     --num_layers 5 \
-    --muon_lr 0.02 \
+    --muon_lr 0.1 \
     --aux_lr 0.003 \
     --batch_size 4096 \
     --eval_every 500 \

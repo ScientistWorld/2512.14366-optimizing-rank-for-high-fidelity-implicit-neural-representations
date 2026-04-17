@@ -19,6 +19,8 @@ cd /home/user
 CHECKPOINT_DIR="${1:-checkpoints}"
 OUTPUT="${2:-scoring/scores.json}"
 
+export TORCH_HOME=/home/user/data/downloads/torch
+
 python3 -m eval.evaluate \
     --checkpoint_dir "$CHECKPOINT_DIR" \
     --output "$OUTPUT" \

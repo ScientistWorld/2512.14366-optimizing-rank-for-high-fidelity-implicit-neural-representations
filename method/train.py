@@ -91,18 +91,27 @@ def get_model_config(args):
 
 def get_optimizer(model, args):
     """Create optimizer for the model."""
-    hidden_params = []
+    hidden_weight_ids = set()
+    linear_weights = [
+        module.weight
+        for module in model.modules()
+        if isinstance(module, torch.nn.Linear)
+    ]
+    for weight in linear_weights[1:-1]:
+        hidden_weight_ids.add(id(weight))
+
+    muon_params = []
     aux_params = []
 
     for name, param in model.named_parameters():
-        if param.dim() == 2 and param.shape[0] > 1 and param.shape[1] > 1:
-            hidden_params.append(param)
+        if id(param) in hidden_weight_ids:
+            muon_params.append(param)
         else:
             aux_params.append(param)
 
     if args.optimizer == 'muon':
         param_groups = [
-            dict(params=hidden_params, use_muon=True, lr=args.muon_lr),
+            dict(params=muon_params, use_muon=True, lr=args.muon_lr),
             dict(params=aux_params, use_muon=False, lr=args.aux_lr),
         ]
         return Muon(

@@ -88,6 +88,8 @@ class Muon(Optimizer):
             adam_betas = group['adam_betas']
             adam_eps = group['adam_eps']
 
+            use_muon = group.get('use_muon', False)
+
             for param in group['params']:
                 if param.grad is None:
                     continue
@@ -95,11 +97,13 @@ class Muon(Optimizer):
                 grad = param.grad
                 state = self.state[param]
 
-                # Determine if this param uses Muon or Adam
-                is_2d = (grad.dim() == 2 and param.shape[0] > 1 and param.shape[1] > 1)
-
-                if is_2d:
+                if use_muon:
                     # Muon path: SGD momentum + Newton-Schulz orthogonalization
+                    if grad.dim() != 2 or param.shape[0] <= 1 or param.shape[1] <= 1:
+                        raise ValueError(
+                            'Muon parameter groups must contain only 2D weight matrices; '
+                            f'got shape {tuple(param.shape)}'
+                        )
                     if len(state) == 0:
                         state['momentum'] = torch.zeros_like(param)
 

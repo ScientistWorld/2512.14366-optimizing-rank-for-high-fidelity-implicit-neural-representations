@@ -19,6 +19,7 @@ from PIL import Image
 
 
 WORKSPACE = '/home/user'
+os.environ.setdefault('TORCH_HOME', os.path.join(WORKSPACE, 'data/downloads/torch'))
 
 
 def parse_args():
