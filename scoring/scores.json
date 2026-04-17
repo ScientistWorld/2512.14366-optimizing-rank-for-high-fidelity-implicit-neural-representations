@@ -3,41 +3,41 @@
     "image_overfitting_kodak": {
       "results": {
         "relu_ffn_adam": {
-          "psnr": 32.51,
-          "ssim": 0.94,
-          "lpips": 0.1231,
-          "param_count": 198403
+          "psnr": 29.96,
+          "ssim": 0.9079,
+          "lpips": 0.1207,
+          "param_count": 264195
         },
         "relu_mlp_adam": {
-          "psnr": 23.01,
-          "ssim": 0.5738,
-          "lpips": 0.5509,
-          "param_count": 182403
+          "psnr": 19.96,
+          "ssim": 0.3271,
+          "lpips": 0.8194,
+          "param_count": 272703
         },
         "relu_mlp_muon": {
-          "psnr": 24.17,
-          "ssim": 0.6496,
-          "lpips": 0.5087,
-          "param_count": 182403
+          "psnr": 26.42,
+          "ssim": 0.7848,
+          "lpips": 0.3329,
+          "param_count": 272703
         }
       }
     },
     "image_overfitting_core_claim": {
       "results": {
         "relu_ffn_adam": {
-          "psnr": 32.51,
-          "lpips": 0.1231,
-          "param_count": 198403
+          "psnr": 29.96,
+          "lpips": 0.1207,
+          "param_count": 264195
         },
         "relu_mlp_adam": {
-          "psnr": 23.01,
-          "lpips": 0.5509,
-          "param_count": 182403
+          "psnr": 19.96,
+          "lpips": 0.8194,
+          "param_count": 272703
         },
         "relu_mlp_muon": {
-          "psnr": 24.17,
-          "lpips": 0.5087,
-          "param_count": 182403
+          "psnr": 26.42,
+          "lpips": 0.3329,
+          "param_count": 272703
         }
       }
     }
