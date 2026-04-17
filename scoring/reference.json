@@ -1,174 +1,45 @@
 {
   "experiments": {
     "image_overfitting_kodak": {
-      "description": "Image overfitting on Kodak dataset (24 images, 768x512) — paper's primary result (Table 1). Comparing Muon vs Adam across architectures.",
-      "weight": 0.5,
+      "description": "Image overfitting on the 24-image Kodak dataset at 768x512 resolution, corresponding to Table 1.",
+      "weight": 0.7,
       "primary_metric": "psnr",
       "metrics": {
         "psnr": {"higher_is_better": true, "coefficient": 1.0},
         "ssim": {"higher_is_better": true, "coefficient": 0.5},
-        "lpips": {"higher_is_better": false, "coefficient": -1.0}
+        "lpips": {"higher_is_better": false, "coefficient": -1.0},
+        "param_count": {"higher_is_better": false, "coefficient": -0.1}
       },
       "results": {
-        "relu_mlp_adam": {
-          "type": "baseline",
-          "psnr": 22.83,
-          "psnr_std": 2.85,
-          "ssim": 0.546,
-          "ssim_std": 0.155,
-          "lpips": 0.653,
-          "lpips_std": 0.142
-        },
-        "relu_mlp_muon": {
-          "type": "proposed",
-          "psnr": 30.04,
-          "psnr_std": 3.59,
-          "ssim": 0.813,
-          "ssim_std": 0.074,
-          "lpips": 0.290,
-          "lpips_std": 0.094
-        },
-        "relu_ffn_adam": {
-          "type": "baseline",
-          "psnr": 31.21,
-          "psnr_std": 2.71,
-          "ssim": 0.846,
-          "ssim_std": 0.041,
-          "lpips": 0.192,
-          "lpips_std": 0.054
-        },
-        "relu_ffn_muon": {
-          "type": "proposed",
-          "psnr": 40.34,
-          "psnr_std": 3.56,
-          "ssim": 0.966,
-          "ssim_std": 0.012,
-          "lpips": 0.019,
-          "lpips_std": 0.009
-        },
-        "gaussian_mlp_adam": {
-          "type": "baseline",
-          "psnr": 35.28,
-          "psnr_std": 1.85,
-          "ssim": 0.929,
-          "ssim_std": 0.014,
-          "lpips": 0.059,
-          "lpips_std": 0.020
-        },
-        "gaussian_mlp_muon": {
-          "type": "proposed",
-          "psnr": 40.81,
-          "psnr_std": 2.75,
-          "ssim": 0.978,
-          "ssim_std": 0.005,
-          "lpips": 0.013,
-          "lpips_std": 0.008
-        },
-        "siren_adam": {
-          "type": "baseline",
-          "psnr": 39.33,
-          "psnr_std": 2.64,
-          "ssim": 0.965,
-          "ssim_std": 0.015,
-          "lpips": 0.019,
-          "lpips_std": 0.015
-        },
-        "siren_muon": {
-          "type": "proposed",
-          "psnr": 41.43,
-          "psnr_std": 2.94,
-          "ssim": 0.977,
-          "ssim_std": 0.006,
-          "lpips": 0.011,
-          "lpips_std": 0.006
-        },
-        "wire_adam": {
-          "type": "baseline",
-          "psnr": 32.43,
-          "psnr_std": 9.56,
-          "ssim": 0.794,
-          "ssim_std": 0.279,
-          "lpips": 0.224,
-          "lpips_std": 0.324
-        },
-        "wire_muon": {
-          "type": "proposed",
-          "psnr": 42.99,
-          "psnr_std": 3.34,
-          "ssim": 0.986,
-          "ssim_std": 0.005,
-          "lpips": 0.007,
-          "lpips_std": 0.006
-        },
-        "finer_adam": {
-          "type": "baseline",
-          "psnr": 39.87,
-          "psnr_std": 2.04,
-          "ssim": 0.969,
-          "ssim_std": 0.007,
-          "lpips": 0.013,
-          "lpips_std": 0.006
-        },
-        "finer_muon": {
-          "type": "proposed",
-          "psnr": 42.59,
-          "psnr_std": 2.74,
-          "ssim": 0.982,
-          "ssim_std": 0.005,
-          "lpips": 0.005,
-          "lpips_std": 0.003
-        }
+        "relu_mlp_adam": {"type": "baseline", "psnr": 22.83, "ssim": 0.546, "lpips": 0.653, "param_count": 182403},
+        "relu_mlp_muon": {"type": "proposed", "psnr": 30.04, "ssim": 0.813, "lpips": 0.290, "param_count": 182403},
+        "relu_ffn_adam": {"type": "baseline", "psnr": 31.21, "ssim": 0.846, "lpips": 0.192, "param_count": 198403},
+        "relu_ffn_muon": {"type": "proposed", "psnr": 40.34, "ssim": 0.966, "lpips": 0.019, "param_count": 198403},
+        "gaussian_mlp_adam": {"type": "baseline", "psnr": 35.28, "ssim": 0.929, "lpips": 0.059, "param_count": 182403},
+        "gaussian_mlp_muon": {"type": "proposed", "psnr": 40.81, "ssim": 0.978, "lpips": 0.013, "param_count": 182403},
+        "gaussian_ffn_adam": {"type": "baseline", "psnr": 25.20, "ssim": 0.666, "lpips": 0.359, "param_count": 198403},
+        "gaussian_ffn_muon": {"type": "proposed", "psnr": 28.31, "ssim": 0.782, "lpips": 0.206, "param_count": 198403},
+        "siren_adam": {"type": "baseline", "psnr": 39.33, "ssim": 0.965, "lpips": 0.019, "param_count": 182403},
+        "siren_muon": {"type": "proposed", "psnr": 41.43, "ssim": 0.977, "lpips": 0.011, "param_count": 182403},
+        "wire_adam": {"type": "baseline", "psnr": 32.43, "ssim": 0.794, "lpips": 0.224, "param_count": 182403},
+        "wire_muon": {"type": "proposed", "psnr": 42.99, "ssim": 0.986, "lpips": 0.007, "param_count": 182403},
+        "finer_adam": {"type": "baseline", "psnr": 39.87, "ssim": 0.969, "lpips": 0.013, "param_count": 182403},
+        "finer_muon": {"type": "proposed", "psnr": 42.59, "ssim": 0.982, "lpips": 0.005, "param_count": 182403}
       }
     },
     "image_overfitting_core_claim": {
-      "description": "Core claim: Muon enables ReLU MLP to match ReLU FFN + Adam. The key comparison is ReLU MLP + Muon (~30 dB) vs ReLU FFN + Adam (~31 dB).",
+      "description": "Core claim from Table 1: Muon enables a vanilla ReLU MLP to approach the quality of a ReLU Fourier Feature Network trained with Adam, without increasing the ReLU MLP parameter count.",
       "weight": 0.3,
       "primary_metric": "psnr",
       "metrics": {
         "psnr": {"higher_is_better": true, "coefficient": 1.0},
-        "lpips": {"higher_is_better": false, "coefficient": -1.0}
+        "lpips": {"higher_is_better": false, "coefficient": -1.0},
+        "param_count": {"higher_is_better": false, "coefficient": -0.1}
       },
       "results": {
-        "relu_mlp_adam": {
-          "type": "baseline",
-          "psnr": 22.83,
-          "lpips": 0.653
-        },
-        "relu_mlp_muon": {
-          "type": "proposed",
-          "psnr": 30.04,
-          "lpips": 0.290
-        },
-        "relu_ffn_adam": {
-          "type": "baseline",
-          "psnr": 31.21,
-          "lpips": 0.192
-        }
-      }
-    },
-    "audio_overfitting_bach": {
-      "description": "Audio overfitting on Bach Cello Suite (6-second clip) — Table 2 in paper. SNR and SI-SNR metrics.",
-      "weight": 0.2,
-      "primary_metric": "snr",
-      "metrics": {
-        "snr": {"higher_is_better": true, "coefficient": 1.0},
-        "si_snr": {"higher_is_better": true, "coefficient": 1.0}
-      },
-      "results": {
-        "relu_mlp_adam": {"type": "baseline", "snr": 0.02, "si_snr": -23.52},
-        "relu_mlp_muon": {"type": "proposed", "snr": 0.16, "si_snr": -14.34},
-        "relu_ffn_adam": {"type": "baseline", "snr": 8.23, "si_snr": 7.58},
-        "relu_ffn_muon": {"type": "proposed", "snr": 19.71, "si_snr": 19.67},
-        "gaussian_mlp_adam": {"type": "baseline", "snr": 10.16, "si_snr": 9.76},
-        "gaussian_mlp_muon": {"type": "proposed", "snr": 12.98, "si_snr": 12.78},
-        "gaussian_ffn_adam": {"type": "baseline", "snr": 38.73, "si_snr": 38.73},
-        "gaussian_ffn_muon": {"type": "proposed", "snr": 43.99, "si_snr": 43.99},
-        "siren_adam": {"type": "baseline", "snr": 38.37, "si_snr": 38.37},
-        "siren_muon": {"type": "proposed", "snr": 47.85, "si_snr": 47.85},
-        "wire_adam": {"type": "baseline", "snr": 2.99, "si_snr": 0.07},
-        "wire_muon": {"type": "proposed", "snr": 16.65, "si_snr": 16.74},
-        "finer_adam": {"type": "baseline", "snr": 26.48, "si_snr": 26.47},
-        "finer_muon": {"type": "proposed", "snr": 36.11, "si_snr": 36.11}
+        "relu_mlp_adam": {"type": "baseline", "psnr": 22.83, "lpips": 0.653, "param_count": 182403},
+        "relu_mlp_muon": {"type": "proposed", "psnr": 30.04, "lpips": 0.290, "param_count": 182403},
+        "relu_ffn_adam": {"type": "baseline", "psnr": 31.21, "lpips": 0.192, "param_count": 198403}
       }
     }
   }

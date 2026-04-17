@@ -15,24 +15,24 @@ echo "=== Running Muon INR experiments ==="
 
 # Train ReLU MLP + Muon (core claim: main result)
 echo "[1/6] Training ReLU MLP with Muon..."
-python -m method.train \
+python3 -m method.train \
     --image data/kodak/kodim01.png \
     --arch relu_mlp \
     --optimizer muon \
     --epochs 5000 \
     --hidden_dim 300 \
     --num_layers 5 \
-    --muon_lr 0.1 \
+    --muon_lr 0.02 \
     --aux_lr 0.003 \
     --batch_size 4096 \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
-    --seed 42 &
+    --seed 42
 
 # Train ReLU FFN + Muon
 echo "[2/6] Training ReLU FFN with Muon..."
-python -m method.train \
+python3 -m method.train \
     --image data/kodak/kodim01.png \
     --arch relu_ffn \
     --optimizer muon \
@@ -45,29 +45,29 @@ python -m method.train \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
-    --seed 42 &
+    --seed 42
 
 # Train Gaussian MLP + Muon
 echo "[3/6] Training Gaussian MLP with Muon..."
-python -m method.train \
+python3 -m method.train \
     --image data/kodak/kodim01.png \
     --arch gaussian_mlp \
     --optimizer muon \
     --epochs 5000 \
     --hidden_dim 300 \
     --num_layers 5 \
-    --scale 30.0 \
+    --gauss_a 0.0236 \
     --muon_lr 0.1 \
     --aux_lr 0.003 \
     --batch_size 4096 \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
-    --seed 42 &
+    --seed 42
 
 # Train SIREN + Muon
 echo "[4/6] Training SIREN with Muon..."
-python -m method.train \
+python3 -m method.train \
     --image data/kodak/kodim01.png \
     --arch siren \
     --optimizer muon \
@@ -82,11 +82,11 @@ python -m method.train \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
-    --seed 42 &
+    --seed 42
 
 # Train WIRE + Muon
 echo "[5/6] Training WIRE with Muon..."
-python -m method.train \
+python3 -m method.train \
     --image data/kodak/kodim01.png \
     --arch wire \
     --optimizer muon \
@@ -101,11 +101,11 @@ python -m method.train \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
-    --seed 42 &
+    --seed 42
 
 # Train FINER + Muon
 echo "[6/6] Training FINER with Muon..."
-python -m method.train \
+python3 -m method.train \
     --image data/kodak/kodim01.png \
     --arch finer \
     --optimizer muon \
@@ -120,11 +120,7 @@ python -m method.train \
     --eval_every 500 \
     --output_dir checkpoints \
     --device cuda \
-    --seed 42 &
-
-# Wait for all background jobs
-echo "Waiting for training jobs to complete..."
-wait
+    --seed 42
 
 echo "All Muon training jobs complete!"
 echo ""

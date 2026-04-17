@@ -6,6 +6,7 @@ import torch.nn.functional as F
 import numpy as np
 from PIL import Image
 import argparse
+import json
 import os
 import sys
 import time
@@ -165,6 +166,56 @@ def train_epoch(model, coords, pixels, optimizer, scheduler, batch_size, device)
         return total_loss / num_batches
 
 
+def workspace_relative(path):
+    """Store portable paths in result records when files are under /home/user."""
+    path = os.path.abspath(path)
+    try:
+        return os.path.relpath(path, '/home/user')
+    except ValueError:
+        return path
+
+
+def render_prediction(model, img_tensor, coords, device):
+    """Render the INR over the full coordinate grid as a CHW tensor in [0, 1]."""
+    model.eval()
+    with torch.no_grad():
+        pred = model(coords.to(device))
+        pred = pred.reshape(img_tensor.shape[1], img_tensor.shape[2], img_tensor.shape[0])
+        pred = pred.permute(2, 0, 1)
+        return torch.clamp(pred, 0, 1).cpu()
+
+
+def save_prediction_png(pred_tensor, path):
+    """Save a CHW float tensor in [0, 1] as an RGB PNG."""
+    pred_np = pred_tensor.permute(1, 2, 0).numpy()
+    pred_np = np.clip(pred_np * 255.0, 0, 255).astype(np.uint8)
+    Image.fromarray(pred_np).save(path)
+
+
+def write_eval_record(path, args, method_name, image_path, prediction_path,
+                      checkpoint_path, num_params, metrics, epoch):
+    """Write the method-agnostic artifact consumed by eval/evaluate.py."""
+    record = {
+        'format_version': 1,
+        'experiment': 'image_overfitting_kodak',
+        'method_name': method_name,
+        'architecture': args.arch,
+        'optimizer': args.optimizer,
+        'target_image': workspace_relative(image_path),
+        'prediction_image': workspace_relative(prediction_path),
+        'checkpoint': workspace_relative(checkpoint_path),
+        'num_params': int(num_params),
+        'best_epoch': int(epoch),
+        'reported_metrics': {
+            k: (float(v) if isinstance(v, (int, float, np.floating)) else v)
+            for k, v in metrics.items()
+        },
+        'training_args': vars(args),
+    }
+    with open(path, 'w') as f:
+        json.dump(record, f, indent=2)
+
+
 def main():
     args = parse_args()
     set_seed(args.seed)
@@ -245,6 +296,14 @@ def main():
                     'metrics': metrics,
                     'args': vars(args),
                 }, ckpt_path)
+                pred_path = os.path.join(args.output_dir, f'{args.arch}_{args.optimizer}_best.png')
+                record_path = os.path.join(args.output_dir, f'{args.arch}_{args.optimizer}_record.json')
+                pred_tensor = render_prediction(model, img_tensor, coords, device)
+                save_prediction_png(pred_tensor, pred_path)
+                write_eval_record(
+                    record_path, args, f'{args.arch}_{args.optimizer}',
+                    args.image, pred_path, ckpt_path, num_params, metrics, epoch + 1
+                )
 
             lpips_str = f"LPIPS={metrics.get('lpips', float('nan')):.4f}" if lpips_metric else "LPIPS=N/A"
             print(f"\nEpoch {epoch+1}: loss={train_loss:.6f}, PSNR={metrics['psnr']:.2f}, "

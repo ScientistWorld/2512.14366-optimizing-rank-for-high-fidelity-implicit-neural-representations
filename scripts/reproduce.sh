@@ -25,11 +25,7 @@ bash scripts/method.sh
 # Step 3: Final evaluation and scoring
 echo ""
 echo "=== Step 3: Final scoring ==="
-python -m eval.evaluate \
-    --checkpoint_dir checkpoints \
-    --data_dir data/kodak \
-    --output scoring/scores.json \
-    --device cuda
+bash scripts/evaluate.sh checkpoints scoring/scores.json
 
 echo ""
 echo "=== Reproduction complete ==="

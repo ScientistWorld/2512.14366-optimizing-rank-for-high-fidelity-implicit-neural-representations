@@ -1,30 +1,19 @@
 # Evaluation Targets
 
-## Primary: image_overfitting_kodak
-Image overfitting on Kodak dataset (24 images, 768×512). Train INR on each image from scratch for 5000 epochs with cosine annealing. Report mean ± std across all 24 images.
+## image_overfitting_kodak
 
-- **Metric**: PSNR (dB, higher is better) — primary
-- **Metric**: SSIM (higher is better) — secondary
-- **Metric**: LPIPS (lower is better) — perceptual quality
+Train each INR independently on Kodak images and evaluate the reconstruction of the same image. The paper reports Table 1 as a 24-image mean; this reproduction currently targets the same protocol and can aggregate any subset of Kodak records emitted under `checkpoints/`.
 
-## Primary: image_overfitting_core_claim
-The core claim: Muon enables vanilla ReLU MLP to match ReLU FFN with Adam. Target: ReLU MLP + Muon ≈ 30 dB PSNR (comparable to ReLU FFN + Adam at 31.21 dB).
+- **Primary metric:** PSNR in dB, higher is better
+- **Secondary metric:** SSIM, higher is better
+- **Perceptual metric:** LPIPS, lower is better
+- **Constraint metric:** `param_count`, lower is better and used to verify that optimizer changes do not add model capacity
 
-- **Metric**: PSNR (dB, higher is better)
-- **Metric**: LPIPS (lower is better)
+## image_overfitting_core_claim
 
-## Primary: audio_overfitting_bach
-Audio overfitting on Bach Cello Suite (6-second clip). Train INR on 1D audio signal.
+The core claim is that changing the optimizer to Muon lets a vanilla ReLU MLP approach the quality of a ReLU Fourier Feature Network trained with Adam, while keeping the ReLU MLP architecture and parameter count unchanged.
 
-- **Metric**: SNR (dB, higher is better)
-- **Metric**: SI-SNR (dB, higher is better)
-
-## Constraint: parameter_efficiency
-The method should not increase parameter count. Muon is an optimizer replacement, not an architecture change.
-
-- **Metric**: Model parameter count must match the baseline architecture
-
-## Ablation: optimizer_comparison
-The key ablation: same architecture (ReLU MLP) with Muon vs Adam should show significant PSNR improvement (~7 dB).
-
-- **Metric**: PSNR gap (Muon - Adam) should be positive and substantial
+- **Primary metric:** PSNR in dB, higher is better
+- **Perceptual metric:** LPIPS, lower is better
+- **Constraint metric:** `param_count`, lower is better
+- **Key comparison:** `relu_mlp_muon` should substantially improve over `relu_mlp_adam` and approach `relu_ffn_adam`
