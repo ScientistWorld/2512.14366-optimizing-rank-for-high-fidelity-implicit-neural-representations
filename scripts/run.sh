@@ -1,12 +1,11 @@
 #!/bin/bash
-# Kodim02-05 training: 14 configs per image
+# Continue: kodim02 wire_muon + finer, then kodim03-05
 set -e
 cd /home/user
 
 EPOCHS=5000
-IMAGES="kodim02 kodim03 kodim04 kodim05"
 
-echo "=== Kodim02-05 Training ==="
+echo "=== Continuing Training ==="
 echo "Start: $(date)"
 
 run_config() {
@@ -25,10 +24,16 @@ run_config() {
     echo "Done: $(date)"
 }
 
-for IMG in $IMAGES; do
+# Finish kodim02
+echo "=== Finishing kodim02 ==="
+run_config kodim02 wire muon "Aux=0.0003,MLR=0.01" --aux_lr 0.0003 --muon_lr 0.01
+run_config kodim02 finer adam "LR=0.0003" --lr 0.0003
+run_config kodim02 finer muon "Aux=0.003,MLR=0.001" --aux_lr 0.003 --muon_lr 0.001
+
+# Remaining images
+for IMG in kodim03 kodim04 kodim05; do
     echo ""
     echo "=== Image: $IMG ==="
-
     run_config $IMG relu_mlp adam "LR=0.003" --lr 0.003
     run_config $IMG relu_mlp muon "Aux=0.003,MLR=0.02" --aux_lr 0.003 --muon_lr 0.02
     run_config $IMG relu_ffn adam "LR=0.003" --lr 0.003
