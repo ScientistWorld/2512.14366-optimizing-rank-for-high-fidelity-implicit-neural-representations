@@ -3,104 +3,146 @@
     "image_overfitting_kodak": {
       "results": {
         "finer_adam": {
-          "psnr": 30.76,
-          "ssim": 0.9058,
-          "lpips": 0.2739,
-          "num_images": 1
+          "psnr": 29.95,
+          "ssim": 0.9141,
+          "lpips": 0.2605,
+          "psnr_std": 0.6,
+          "ssim_std": 0.0138,
+          "lpips_std": 0.0101,
+          "num_images": 3
         },
         "finer_muon": {
-          "psnr": 33.09,
-          "ssim": 0.9467,
-          "lpips": 0.1106,
-          "num_images": 1
+          "psnr": 31.97,
+          "ssim": 0.9477,
+          "lpips": 0.1303,
+          "psnr_std": 0.83,
+          "ssim_std": 0.0063,
+          "lpips_std": 0.0348,
+          "num_images": 3
         },
         "gaussian_ffn_adam": {
-          "psnr": 23.36,
-          "ssim": 0.7505,
-          "lpips": 0.4707,
-          "num_images": 1
+          "psnr": 22.91,
+          "ssim": 0.7723,
+          "lpips": 0.4495,
+          "psnr_std": 0.75,
+          "ssim_std": 0.0543,
+          "lpips_std": 0.0295,
+          "num_images": 3
         },
         "gaussian_ffn_muon": {
-          "psnr": 37.07,
-          "ssim": 0.9801,
-          "lpips": 0.0288,
-          "num_images": 1
+          "psnr": 36.33,
+          "ssim": 0.982,
+          "lpips": 0.0253,
+          "psnr_std": 0.58,
+          "ssim_std": 0.0024,
+          "lpips_std": 0.0026,
+          "num_images": 3
         },
         "gaussian_mlp_adam": {
-          "psnr": 16.93,
-          "ssim": 0.1869,
-          "lpips": 0.8845,
-          "num_images": 1
+          "psnr": 17.23,
+          "ssim": 0.1518,
+          "lpips": 0.8885,
+          "psnr_std": 0.26,
+          "ssim_std": 0.0251,
+          "lpips_std": 0.0587,
+          "num_images": 4
         },
         "gaussian_mlp_muon": {
-          "psnr": 26.18,
-          "ssim": 0.8124,
-          "lpips": 0.3304,
-          "num_images": 1
+          "psnr": 24.41,
+          "ssim": 0.752,
+          "lpips": 0.3591,
+          "psnr_std": 1.26,
+          "ssim_std": 0.0435,
+          "lpips_std": 0.021,
+          "num_images": 3
         },
         "relu_ffn_adam": {
-          "psnr": 30.33,
-          "ssim": 0.8945,
-          "lpips": 0.3967,
-          "num_images": 1
+          "psnr": 29.1,
+          "ssim": 0.8966,
+          "lpips": 0.3708,
+          "psnr_std": 0.86,
+          "ssim_std": 0.0177,
+          "lpips_std": 0.0328,
+          "num_images": 4
         },
         "relu_ffn_muon": {
-          "psnr": 32.4,
-          "ssim": 0.9368,
-          "lpips": 0.1669,
-          "num_images": 1
+          "psnr": 31.21,
+          "ssim": 0.9391,
+          "lpips": 0.1732,
+          "psnr_std": 0.8,
+          "ssim_std": 0.0083,
+          "lpips_std": 0.0448,
+          "num_images": 4
         },
         "relu_mlp_adam": {
-          "psnr": 20.38,
-          "ssim": 0.3028,
-          "lpips": 0.7876,
-          "num_images": 1
+          "psnr": 20.14,
+          "ssim": 0.216,
+          "lpips": 0.7776,
+          "psnr_std": 0.14,
+          "ssim_std": 0.0539,
+          "lpips_std": 0.0263,
+          "num_images": 4
         },
         "relu_mlp_muon": {
-          "psnr": 30.2,
-          "ssim": 0.8911,
-          "lpips": 0.4184,
-          "num_images": 1
+          "psnr": 28.92,
+          "ssim": 0.8916,
+          "lpips": 0.3817,
+          "psnr_std": 0.9,
+          "ssim_std": 0.0186,
+          "lpips_std": 0.0373,
+          "num_images": 4
         },
         "siren_adam": {
-          "psnr": 30.12,
-          "ssim": 0.8957,
-          "lpips": 0.2054,
-          "num_images": 1
+          "psnr": 29.35,
+          "ssim": 0.9044,
+          "lpips": 0.2106,
+          "psnr_std": 0.55,
+          "ssim_std": 0.0159,
+          "lpips_std": 0.0037,
+          "num_images": 3
         },
         "siren_muon": {
-          "psnr": 34.24,
-          "ssim": 0.9599,
-          "lpips": 0.0783,
-          "num_images": 1
+          "psnr": 33.33,
+          "ssim": 0.9624,
+          "lpips": 0.0712,
+          "psnr_std": 0.7,
+          "ssim_std": 0.0045,
+          "lpips_std": 0.0071,
+          "num_images": 3
         },
         "wire_adam": {
-          "psnr": 28.05,
-          "ssim": 0.8558,
-          "lpips": 0.4319,
-          "num_images": 1
+          "psnr": 27.36,
+          "ssim": 0.8645,
+          "lpips": 0.3794,
+          "psnr_std": 0.85,
+          "ssim_std": 0.0102,
+          "lpips_std": 0.0407,
+          "num_images": 3
         },
         "wire_muon": {
-          "psnr": 32.41,
-          "ssim": 0.938,
-          "lpips": 0.1347,
-          "num_images": 1
+          "psnr": 31.55,
+          "ssim": 0.9425,
+          "lpips": 0.1231,
+          "psnr_std": 0.64,
+          "ssim_std": 0.0082,
+          "lpips_std": 0.0091,
+          "num_images": 3
         }
       }
     },
     "image_overfitting_core_claim": {
       "results": {
         "relu_ffn_adam": {
-          "psnr": 30.33,
-          "lpips": 0.3967
+          "psnr": 29.1,
+          "lpips": 0.3708
         },
         "relu_mlp_adam": {
-          "psnr": 20.38,
-          "lpips": 0.7876
+          "psnr": 20.14,
+          "lpips": 0.7776
         },
         "relu_mlp_muon": {
-          "psnr": 30.2,
-          "lpips": 0.4184
+          "psnr": 28.92,
+          "lpips": 0.3817
         }
       }
     }

@@ -1,9 +1,15 @@
 #!/bin/bash
-# Continue: kodim02 wire_muon + finer, then kodim03-05
+# Continue: kodim04 remainder, kodim05 all
 set -e
 cd /home/user
 
 EPOCHS=5000
+
+echo "=== Evaluating existing checkpoints first ==="
+python3 eval/evaluate.py \
+    --checkpoint_dir checkpoints \
+    --data_dir data/kodak \
+    --output scoring/scores.json
 
 echo "=== Continuing Training ==="
 echo "Start: $(date)"
@@ -24,14 +30,20 @@ run_config() {
     echo "Done: $(date)"
 }
 
-# Finish kodim02
-echo "=== Finishing kodim02 ==="
-run_config kodim02 wire muon "Aux=0.0003,MLR=0.01" --aux_lr 0.0003 --muon_lr 0.01
-run_config kodim02 finer adam "LR=0.0003" --lr 0.0003
-run_config kodim02 finer muon "Aux=0.003,MLR=0.001" --aux_lr 0.003 --muon_lr 0.001
+# Finish kodim04
+echo "=== Finishing kodim04 ==="
+run_config kodim04 gaussian_mlp muon "Aux=0.003,MLR=0.01" --aux_lr 0.003 --muon_lr 0.01
+run_config kodim04 gaussian_ffn adam "LR=0.01" --lr 0.01
+run_config kodim04 gaussian_ffn muon "Aux=0.001,MLR=0.01" --aux_lr 0.001 --muon_lr 0.01
+run_config kodim04 siren adam "LR=0.001" --lr 0.001
+run_config kodim04 siren muon "Aux=0.001,MLR=0.003" --aux_lr 0.001 --muon_lr 0.003
+run_config kodim04 wire adam "LR=0.01" --lr 0.01
+run_config kodim04 wire muon "Aux=0.0003,MLR=0.01" --aux_lr 0.0003 --muon_lr 0.01
+run_config kodim04 finer adam "LR=0.0003" --lr 0.0003
+run_config kodim04 finer muon "Aux=0.003,MLR=0.001" --aux_lr 0.003 --muon_lr 0.001
 
-# Remaining images
-for IMG in kodim03 kodim04 kodim05; do
+# Full kodim05
+for IMG in kodim05; do
     echo ""
     echo "=== Image: $IMG ==="
     run_config $IMG relu_mlp adam "LR=0.003" --lr 0.003
