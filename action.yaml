@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "v3: relu_mlp+Muon lr=0.02 (validated 30.20), paper Table 7 LRs for rest. FINER bias=1/sqrt(2). SIREN omega in forward. 12 configs × 5 images × 5000 epochs."
+notes: "Kodim01 only (14 configs). relu_mlp+Muon lr=0.02 validated, paper Table 7 LRs for rest. FINER bias=1/sqrt(2). SIREN omega in forward. Includes eval at end."

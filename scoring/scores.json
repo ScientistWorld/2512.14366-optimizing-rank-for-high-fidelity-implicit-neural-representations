@@ -2,28 +2,88 @@
   "experiments": {
     "image_overfitting_kodak": {
       "results": {
+        "finer_adam": {
+          "psnr": 30.76,
+          "ssim": 0.9058,
+          "lpips": 0.2739,
+          "num_images": 1
+        },
+        "finer_muon": {
+          "psnr": 33.09,
+          "ssim": 0.9467,
+          "lpips": 0.1106,
+          "num_images": 1
+        },
+        "gaussian_ffn_adam": {
+          "psnr": 23.36,
+          "ssim": 0.7505,
+          "lpips": 0.4707,
+          "num_images": 1
+        },
+        "gaussian_ffn_muon": {
+          "psnr": 37.07,
+          "ssim": 0.9801,
+          "lpips": 0.0288,
+          "num_images": 1
+        },
+        "gaussian_mlp_adam": {
+          "psnr": 16.93,
+          "ssim": 0.1869,
+          "lpips": 0.8845,
+          "num_images": 1
+        },
+        "gaussian_mlp_muon": {
+          "psnr": 26.18,
+          "ssim": 0.8124,
+          "lpips": 0.3304,
+          "num_images": 1
+        },
         "relu_ffn_adam": {
-          "psnr": 30.53,
-          "ssim": 0.8996,
-          "lpips": 0.3802,
+          "psnr": 30.33,
+          "ssim": 0.8945,
+          "lpips": 0.3967,
           "num_images": 1
         },
         "relu_ffn_muon": {
-          "psnr": 29.76,
-          "ssim": 0.8891,
-          "lpips": 0.3668,
+          "psnr": 32.4,
+          "ssim": 0.9368,
+          "lpips": 0.1669,
           "num_images": 1
         },
         "relu_mlp_adam": {
-          "psnr": 30.02,
-          "ssim": 0.8873,
-          "lpips": 0.3997,
+          "psnr": 20.38,
+          "ssim": 0.3028,
+          "lpips": 0.7876,
           "num_images": 1
         },
         "relu_mlp_muon": {
-          "psnr": 30.22,
-          "ssim": 0.8917,
-          "lpips": 0.4094,
+          "psnr": 30.2,
+          "ssim": 0.8911,
+          "lpips": 0.4184,
+          "num_images": 1
+        },
+        "siren_adam": {
+          "psnr": 30.12,
+          "ssim": 0.8957,
+          "lpips": 0.2054,
+          "num_images": 1
+        },
+        "siren_muon": {
+          "psnr": 34.24,
+          "ssim": 0.9599,
+          "lpips": 0.0783,
+          "num_images": 1
+        },
+        "wire_adam": {
+          "psnr": 28.05,
+          "ssim": 0.8558,
+          "lpips": 0.4319,
+          "num_images": 1
+        },
+        "wire_muon": {
+          "psnr": 14.43,
+          "ssim": 0.186,
+          "lpips": 0.9375,
           "num_images": 1
         }
       }
@@ -31,16 +91,16 @@
     "image_overfitting_core_claim": {
       "results": {
         "relu_ffn_adam": {
-          "psnr": 30.53,
-          "lpips": 0.3802
+          "psnr": 30.33,
+          "lpips": 0.3967
         },
         "relu_mlp_adam": {
-          "psnr": 30.02,
-          "lpips": 0.3997
+          "psnr": 20.38,
+          "lpips": 0.7876
         },
         "relu_mlp_muon": {
-          "psnr": 30.22,
-          "lpips": 0.4094
+          "psnr": 30.2,
+          "lpips": 0.4184
         }
       }
     }
