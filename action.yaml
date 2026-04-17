@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Train paper-depth full-batch Kodak kodim01 core claim with hidden-layer-only Muon, evaluate AlexNet LPIPS artifacts, and validate schema."
+milestone: core_claim
+notes: "Expand core Kodak comparison to kodim01-kodim06 with full-batch paper-depth Adam/Muon runs and aggregate artifact-backed scores."

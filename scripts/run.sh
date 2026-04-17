@@ -1,13 +1,12 @@
 #!/bin/bash
-# Re-run the core Kodak image-overfitting claim after the audit fixes:
-# use the paper/official layer depths, full-batch image fitting, and Muon only
-# on hidden-layer weights with input/output weights and biases handled by Adam.
+# Expand the core Kodak image-overfitting claim after the audit fixes:
+# paper/official layer depths, full-batch image fitting, and Muon only on
+# hidden-layer weights with input/output weights and biases handled by Adam.
 set -e
 cd /home/user
 
-CORE_DIR="checkpoints/core_fullbatch/kodim01"
-rm -rf "$CORE_DIR"
-mkdir -p "$CORE_DIR"
+CORE_ROOT="checkpoints/core_fullbatch"
+mkdir -p "$CORE_ROOT"
 
 echo "=== Verifying Muon parameter split ==="
 python3 - <<'PY'
@@ -37,54 +36,79 @@ print('ReLU FFN params:', ffn_params)
 assert ffn_params == 264195
 PY
 
-echo "=== Training ReLU MLP + Adam baseline on real Kodak kodim01 ==="
-python3 -m method.train \
-    --image data/kodak/kodim01.png \
-    --arch relu_mlp \
-    --optimizer adam \
-    --epochs 5000 \
-    --hidden_dim 300 \
-    --num_layers 5 \
-    --lr 0.003 \
-    --batch_size 0 \
-    --eval_every 500 \
-    --output_dir "$CORE_DIR" \
-    --device cuda \
-    --seed 42
+train_if_missing() {
+    local image_id="$1"
+    local arch="$2"
+    local optimizer="$3"
+    local record="$CORE_ROOT/$image_id/${arch}_${optimizer}_record.json"
 
-echo "=== Training ReLU MLP + Muon on real Kodak kodim01 ==="
-python3 -m method.train \
-    --image data/kodak/kodim01.png \
-    --arch relu_mlp \
-    --optimizer muon \
-    --epochs 5000 \
-    --hidden_dim 300 \
-    --num_layers 5 \
-    --muon_lr 0.1 \
-    --aux_lr 0.003 \
-    --batch_size 0 \
-    --eval_every 500 \
-    --output_dir "$CORE_DIR" \
-    --device cuda \
-    --seed 42
+    if [ -f "$record" ]; then
+        echo "=== Skipping $arch + $optimizer on $image_id; record already exists ==="
+        return
+    fi
 
-echo "=== Training ReLU FFN + Adam baseline on real Kodak kodim01 ==="
-python3 -m method.train \
-    --image data/kodak/kodim01.png \
-    --arch relu_ffn \
-    --optimizer adam \
-    --epochs 5000 \
-    --hidden_dim 256 \
-    --num_frequencies 256 \
-    --lr 0.003 \
-    --batch_size 0 \
-    --eval_every 500 \
-    --output_dir "$CORE_DIR" \
-    --device cuda \
-    --seed 42
+    mkdir -p "$CORE_ROOT/$image_id"
+    echo "=== Training $arch + $optimizer on real Kodak $image_id ==="
+    if [ "$arch" = "relu_mlp" ] && [ "$optimizer" = "adam" ]; then
+        python3 -m method.train \
+            --image "data/kodak/${image_id}.png" \
+            --arch relu_mlp \
+            --optimizer adam \
+            --epochs 5000 \
+            --hidden_dim 300 \
+            --num_layers 5 \
+            --lr 0.003 \
+            --batch_size 0 \
+            --eval_every 500 \
+            --output_dir "$CORE_ROOT/$image_id" \
+            --device cuda \
+            --seed 42 \
+            --no_lpips
+    elif [ "$arch" = "relu_mlp" ] && [ "$optimizer" = "muon" ]; then
+        python3 -m method.train \
+            --image "data/kodak/${image_id}.png" \
+            --arch relu_mlp \
+            --optimizer muon \
+            --epochs 5000 \
+            --hidden_dim 300 \
+            --num_layers 5 \
+            --muon_lr 0.1 \
+            --aux_lr 0.003 \
+            --batch_size 0 \
+            --eval_every 500 \
+            --output_dir "$CORE_ROOT/$image_id" \
+            --device cuda \
+            --seed 42 \
+            --no_lpips
+    elif [ "$arch" = "relu_ffn" ] && [ "$optimizer" = "adam" ]; then
+        python3 -m method.train \
+            --image "data/kodak/${image_id}.png" \
+            --arch relu_ffn \
+            --optimizer adam \
+            --epochs 5000 \
+            --hidden_dim 256 \
+            --num_frequencies 256 \
+            --lr 0.003 \
+            --batch_size 0 \
+            --eval_every 500 \
+            --output_dir "$CORE_ROOT/$image_id" \
+            --device cuda \
+            --seed 42 \
+            --no_lpips
+    else
+        echo "Unsupported training configuration: $arch $optimizer" >&2
+        exit 2
+    fi
+}
 
-echo "=== Evaluating full-batch core-claim artifacts ==="
-bash scripts/evaluate.sh "$CORE_DIR" scoring/scores.json
+for image_id in kodim01 kodim02 kodim03 kodim04 kodim05 kodim06; do
+    train_if_missing "$image_id" relu_mlp adam
+    train_if_missing "$image_id" relu_mlp muon
+    train_if_missing "$image_id" relu_ffn adam
+done
+
+echo "=== Evaluating expanded core-claim artifacts ==="
+bash scripts/evaluate.sh "$CORE_ROOT" scoring/scores.json
 
 echo "=== Validating workspace ==="
 python3 validate.py --compare

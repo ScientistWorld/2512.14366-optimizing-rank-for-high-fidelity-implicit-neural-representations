@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -33,3 +33,9 @@
 - Completed the fixed-split real-Kodak run end to end: ReLU MLP + Muon improved over ReLU MLP + Adam on `kodim01`, but stayed far below the ReLU FFN + Adam baseline.
 - Audited the paper's released code and found the prior layer-count correction was wrong: the paper's 5-layer MLP has three hidden-to-hidden layers, and the 4-layer FFN has two hidden-to-hidden layers after Fourier features.
 - Restored the paper/official layer counts, switched the next core run to full-batch image fitting, and updated LPIPS to the released code's AlexNet backend.
+
+### [2026-04-17 06:13] - core_claim
+- Completed the paper-depth, full-batch real-Kodak `kodim01` run with artifact-backed evaluation.
+- ReLU MLP + Muon reached PSNR 26.42, SSIM 0.7848, LPIPS 0.3329 at 272,703 parameters, versus ReLU MLP + Adam at PSNR 19.96, SSIM 0.3271, LPIPS 0.8194 with the same parameter count.
+- ReLU FFN + Adam reached PSNR 29.96, SSIM 0.9079, LPIPS 0.1207 at 264,195 parameters, so the reproduced Muon MLP substantially closes the gap while preserving the paper's parameter-count constraint.
+- `python3 validate.py --compare` passed on the compute node; the next job expands the same comparison to `kodim01` through `kodim06` for `core_claim_plus`.
