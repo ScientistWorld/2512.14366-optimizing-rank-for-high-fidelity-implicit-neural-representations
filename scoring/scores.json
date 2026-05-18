@@ -9,15 +9,15 @@
           "param_count": 264195
         },
         "relu_mlp_adam": {
-          "psnr": 22.73,
-          "ssim": 0.5423,
-          "lpips": 0.6548,
+          "psnr": 22.57,
+          "ssim": 0.5378,
+          "lpips": 0.6634,
           "param_count": 272703
         },
         "relu_mlp_muon": {
-          "psnr": 30.53,
-          "ssim": 0.8453,
-          "lpips": 0.2718,
+          "psnr": 30.05,
+          "ssim": 0.8388,
+          "lpips": 0.2884,
           "param_count": 272703
         }
       }
@@ -30,13 +30,13 @@
           "param_count": 264195
         },
         "relu_mlp_adam": {
-          "psnr": 22.73,
-          "lpips": 0.6548,
+          "psnr": 22.57,
+          "lpips": 0.6634,
           "param_count": 272703
         },
         "relu_mlp_muon": {
-          "psnr": 30.53,
-          "lpips": 0.2718,
+          "psnr": 30.05,
+          "lpips": 0.2884,
           "param_count": 272703
         }
       }
