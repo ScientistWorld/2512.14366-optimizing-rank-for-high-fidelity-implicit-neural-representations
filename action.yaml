@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Rerun the six-image Kodak core comparison after aligning Muon momentum beta to the paper Appendix A value of 0.9, using fresh beta09 artifacts."
+notes: "Audit confirmed the method and evaluator are real; run the fresh twelve-image Kodak beta-0.9 comparison from scratch, write new artifacts under checkpoints/core_fullbatch_beta09, evaluate them, and validate against the paper references."
