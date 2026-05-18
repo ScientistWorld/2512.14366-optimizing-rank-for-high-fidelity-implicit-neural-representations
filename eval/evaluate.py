@@ -139,13 +139,72 @@ def mean(values):
     return float(np.mean(values)) if values else None
 
 
-def build_scores(results):
+def round_or_none(value, digits):
+    if value is None:
+        return None
+    return round(value, digits)
+
+
+def image_id_from_result(result):
+    return os.path.splitext(os.path.basename(result['target_image']))[0]
+
+
+def aggregate_methods(results, method_names, image_ids):
     grouped = defaultdict(lambda: defaultdict(list))
-    for result in results:
-        grouped[result['method_name']]['psnr'].append(result['psnr'])
-        grouped[result['method_name']]['ssim'].append(result['ssim'])
-        grouped[result['method_name']]['lpips'].append(result.get('lpips'))
-        grouped[result['method_name']]['param_count'].append(result.get('num_params', 0))
+    records = {(result['method_name'], image_id_from_result(result)): result for result in results}
+
+    for method_name in method_names:
+        for image_id in image_ids:
+            result = records[(method_name, image_id)]
+            grouped[method_name]['psnr'].append(result['psnr'])
+            grouped[method_name]['ssim'].append(result['ssim'])
+            grouped[method_name]['lpips'].append(result.get('lpips'))
+            grouped[method_name]['param_count'].append(result.get('num_params', 0))
+
+    aggregated = {}
+    for method_name, metrics in sorted(grouped.items()):
+        aggregated[method_name] = {
+            'psnr': round_or_none(mean(metrics['psnr']), 2),
+            'ssim': round_or_none(mean(metrics['ssim']), 4),
+            'lpips': round_or_none(mean(metrics['lpips']), 4),
+            'param_count': int(round(mean(metrics['param_count']))),
+        }
+    return aggregated
+
+
+def shared_image_ids(results, method_names, experiment_name):
+    images_by_method = {}
+    for method_name in method_names:
+        images_by_method[method_name] = {
+            image_id_from_result(result)
+            for result in results
+            if result['method_name'] == method_name
+        }
+
+    common = set.intersection(*(images_by_method[name] for name in method_names))
+    if not common:
+        raise ValueError(
+            f"No shared images found for {experiment_name} across methods {method_names}"
+        )
+
+    common = sorted(common)
+    print(f"{experiment_name}: using {len(common)} shared image(s): {', '.join(common)}")
+    for method_name in method_names:
+        extras = sorted(images_by_method[method_name] - set(common))
+        if extras:
+            print(
+                f"{experiment_name}: dropping {len(extras)} incomplete-only image(s) from "
+                f"{method_name}: {', '.join(extras)}"
+            )
+    return common
+
+
+def build_scores(results):
+    all_methods = sorted({result['method_name'] for result in results})
+    core_methods = [
+        name for name in ('relu_mlp_adam', 'relu_mlp_muon', 'relu_ffn_adam')
+        if name in all_methods
+    ]
 
     scores = {
         'experiments': {
@@ -154,16 +213,15 @@ def build_scores(results):
         }
     }
 
-    for method_name, metrics in sorted(grouped.items()):
-        entry = {
-            'psnr': round(mean(metrics['psnr']), 2),
-            'ssim': round(mean(metrics['ssim']), 4),
-            'lpips': round(mean(metrics['lpips']), 4),
-            'param_count': int(round(mean(metrics['param_count']))),
-        }
+    kodak_shared = shared_image_ids(results, all_methods, 'image_overfitting_kodak')
+    kodak_results = aggregate_methods(results, all_methods, kodak_shared)
+    for method_name, entry in kodak_results.items():
         scores['experiments']['image_overfitting_kodak']['results'][method_name] = entry
 
-        if method_name in {'relu_mlp_adam', 'relu_mlp_muon', 'relu_ffn_adam'}:
+    if core_methods:
+        core_shared = shared_image_ids(results, core_methods, 'image_overfitting_core_claim')
+        core_results = aggregate_methods(results, core_methods, core_shared)
+        for method_name, entry in core_results.items():
             scores['experiments']['image_overfitting_core_claim']['results'][method_name] = {
                 'psnr': entry['psnr'],
                 'lpips': entry['lpips'],

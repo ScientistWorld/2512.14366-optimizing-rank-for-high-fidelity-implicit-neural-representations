@@ -71,3 +71,9 @@
 - Continuation audit confirmed that `method/` still implements the paper's actual optimizer-level method: Muon orthogonalizes hidden 2D weight updates with Newton-Schulz iterations while Adam handles the auxiliary parameters.
 - `eval/` remains method-agnostic and scores saved prediction records rather than rerunning training, so the existing twelve-image scores are honest even though they predate the beta-0.9 correction.
 - To push beyond the restored minimum, the next submission upgrades the fresh beta-0.9 rerun from six Kodak images to `kodim01` through `kodim12`, targeting `core_claim_plus` if the job completes cleanly.
+
+### [2026-05-18 18:35] - method_runs
+- The first fresh beta-0.9 twelve-image rerun was killed by the scheduler's 3600-second wall clock, not by optimizer instability or a data bug.
+- Before timeout it completed all three methods on `kodim01` through `kodim08`, where the saved best-checkpoint records already show ReLU MLP + Muon averaging PSNR 28.97 and SSIM 0.8255 versus ReLU MLP + Adam at PSNR 22.09 and SSIM 0.4982 on the shared eight-image subset.
+- Fixed an evaluation honesty bug exposed by the interrupted run: `eval/evaluate.py` now aggregates only over the shared completed image set across methods, so partial sweeps cannot compare different image subsets.
+- Updated `scripts/run.sh` and `scripts/reproduce.sh` to process the Kodak sweep in resumable shards, refresh `scoring/scores.json` after each completed image, and finish the remaining `kodim09` through `kodim12` images in the next submission.

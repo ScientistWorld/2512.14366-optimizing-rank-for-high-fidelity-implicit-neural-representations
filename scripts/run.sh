@@ -2,11 +2,15 @@
 # Regenerate the corrected Kodak image-overfitting comparison after the audit
 # fixes: paper/official layer depths, full-batch image fitting, and Muon only
 # on hidden-layer weights with input/output weights and biases handled by Adam.
-# This writes a fresh beta-0.9 artifact tree and resumes safely if interrupted.
+# This writes a fresh beta-0.9 artifact tree, resumes safely if interrupted,
+# and shards long sweeps so each GPU job stays under the 1-hour wall clock.
 set -e
 cd /home/user
 
 CORE_ROOT="checkpoints/core_fullbatch_beta09"
+DEFAULT_IMAGE_IDS="kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 kodim07 kodim08 kodim09 kodim10 kodim11 kodim12"
+IMAGE_IDS="${IMAGE_IDS:-$DEFAULT_IMAGE_IDS}"
+MAX_IMAGES_PER_RUN="${MAX_IMAGES_PER_RUN:-7}"
 mkdir -p "$CORE_ROOT"
 
 echo "=== Verifying Muon parameter split ==="
@@ -104,16 +108,60 @@ train_if_missing() {
     fi
 }
 
-for image_id in \
-    kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 \
-    kodim07 kodim08 kodim09 kodim10 kodim11 kodim12; do
+image_complete() {
+    local image_id="$1"
+    local method_name
+    for method_name in relu_mlp_adam relu_mlp_muon relu_ffn_adam; do
+        if [ ! -f "$CORE_ROOT/$image_id/${method_name}_record.json" ]; then
+            return 1
+        fi
+    done
+    return 0
+}
+
+evaluate_progress() {
+    echo "=== Evaluating current beta-0.9 Kodak artifacts ==="
+    bash scripts/evaluate.sh "$CORE_ROOT" scoring/scores.json
+}
+
+remaining_images() {
+    local image_id
+    local missing=()
+    for image_id in $IMAGE_IDS; do
+        if ! image_complete "$image_id"; then
+            missing+=("$image_id")
+        fi
+    done
+    echo "${missing[*]}"
+}
+
+processed_images=0
+for image_id in $IMAGE_IDS; do
+    if image_complete "$image_id"; then
+        echo "=== Skipping $image_id; all three records already exist ==="
+        continue
+    fi
+
+    if [ "$MAX_IMAGES_PER_RUN" -gt 0 ] && [ "$processed_images" -ge "$MAX_IMAGES_PER_RUN" ]; then
+        echo "=== Reached MAX_IMAGES_PER_RUN=$MAX_IMAGES_PER_RUN; stopping this shard early ==="
+        break
+    fi
+
     train_if_missing "$image_id" relu_mlp adam
     train_if_missing "$image_id" relu_mlp muon
     train_if_missing "$image_id" relu_ffn adam
+    processed_images=$((processed_images + 1))
+    evaluate_progress
 done
 
-echo "=== Evaluating beta-0.9 Kodak artifacts ==="
-bash scripts/evaluate.sh "$CORE_ROOT" scoring/scores.json
+remaining="$(remaining_images)"
+if [ -n "$remaining" ]; then
+    echo "=== Remaining incomplete images: $remaining ==="
+else
+    echo "=== All requested images are complete ==="
+fi
+
+evaluate_progress
 
 echo "=== Validating workspace ==="
 python3 validate.py --compare

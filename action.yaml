@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Audit confirmed the method and evaluator are real; run the fresh twelve-image Kodak beta-0.9 comparison from scratch, write new artifacts under checkpoints/core_fullbatch_beta09, evaluate them, and validate against the paper references."
+notes: "Resume the fresh beta-0.9 Kodak rerun from its eight completed images, finish kodim09 through kodim12 under checkpoints/core_fullbatch_beta09, refresh scores after each completed image, and validate with the shared-subset evaluator fix."
