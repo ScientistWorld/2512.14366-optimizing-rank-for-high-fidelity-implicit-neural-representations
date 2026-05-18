@@ -29,4 +29,4 @@ For audio overfitting: Bach Cello Suite audio clip. The scientist may use the pr
 - [ ] Hyperparameters match paper specification (LR sweep ranges, σ values, ω values)
 - [ ] Only the optimizer is modified (not architecture, loss function, or data)
 - [ ] Evaluation uses Kodak dataset only (24 images)
-- [ ] Results are computed on all 24 images, not just the training image
+- [ ] Aggregate reports average across the declared Kodak split rather than a single cherry-picked image

@@ -8,4 +8,4 @@ Tests the paper's central claim: that ReLU MLPs trained with Muon can match the 
 
 Both experiments also report parameter count as a constraint metric. The optimizer-only claim is meaningful only if improvements are not obtained by increasing model capacity.
 
-Current `scoring/scores.json` summarizes the completed real-Kodak subset available at evaluation time. As of the twelve-image expansion, the artifact set covers `kodim01` through `kodim12`; the resumable run script extends this subset in additional six-image tranches while preserving the same metrics and method names.
+Current `scoring/scores.json` summarizes the completed real-Kodak subset available at evaluation time. As of the historical twelve-image expansion, the artifact set covers `kodim01` through `kodim12`; the corrected beta-0.9 rerun writes the same method names and metrics into a fresh artifact tree over that same twelve-image subset before any further extension.

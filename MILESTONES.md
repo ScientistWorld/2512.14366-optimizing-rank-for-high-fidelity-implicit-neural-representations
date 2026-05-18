@@ -65,4 +65,9 @@
 ### [2026-05-18 17:20] - method_runs
 - Removed a stale `%files` dependency from `environment/container.def` that pointed at an older host workspace path and would have broken fresh container builds.
 - The container now relies on pip-packaged LPIPS weights plus the offline AlexNet cache populated by `scripts/download.sh`, which matches the runtime path used by `method/` and `eval/`.
-- The next submission remains the fresh six-image Kodak beta-0.9 rerun needed to restore `core_claim` from corrected artifacts.
+- The immediate packaging blocker for the corrected beta-0.9 rerun is resolved, and the continuation audit below expands that rerun to a twelve-image subset.
+
+### [2026-05-18 17:20] - method_runs
+- Continuation audit confirmed that `method/` still implements the paper's actual optimizer-level method: Muon orthogonalizes hidden 2D weight updates with Newton-Schulz iterations while Adam handles the auxiliary parameters.
+- `eval/` remains method-agnostic and scores saved prediction records rather than rerunning training, so the existing twelve-image scores are honest even though they predate the beta-0.9 correction.
+- To push beyond the restored minimum, the next submission upgrades the fresh beta-0.9 rerun from six Kodak images to `kodim01` through `kodim12`, targeting `core_claim_plus` if the job completes cleanly.

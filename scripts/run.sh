@@ -1,8 +1,8 @@
 #!/bin/bash
-# Regenerate the core Kodak image-overfitting claim after the audit fixes:
-# paper/official layer depths, full-batch image fitting, and Muon only on
-# hidden-layer weights with input/output weights and biases handled by Adam.
-# This writes a fresh artifact tree after aligning Muon's beta to Appendix A.
+# Regenerate the corrected Kodak image-overfitting comparison after the audit
+# fixes: paper/official layer depths, full-batch image fitting, and Muon only
+# on hidden-layer weights with input/output weights and biases handled by Adam.
+# This writes a fresh beta-0.9 artifact tree and resumes safely if interrupted.
 set -e
 cd /home/user
 
@@ -105,13 +105,14 @@ train_if_missing() {
 }
 
 for image_id in \
-    kodim01 kodim02 kodim03 kodim04 kodim05 kodim06; do
+    kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 \
+    kodim07 kodim08 kodim09 kodim10 kodim11 kodim12; do
     train_if_missing "$image_id" relu_mlp adam
     train_if_missing "$image_id" relu_mlp muon
     train_if_missing "$image_id" relu_ffn adam
 done
 
-echo "=== Evaluating beta-0.9 core-claim artifacts ==="
+echo "=== Evaluating beta-0.9 Kodak artifacts ==="
 bash scripts/evaluate.sh "$CORE_ROOT" scoring/scores.json
 
 echo "=== Validating workspace ==="
