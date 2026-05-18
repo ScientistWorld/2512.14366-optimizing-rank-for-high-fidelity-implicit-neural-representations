@@ -8,7 +8,7 @@
 # by the paper's citation.
 # AlexNet weights are cached for LPIPS because compute nodes have no internet.
 #
-# Bach audio is also GENERATED as synthetic multi-frequency audio.
+# Synthetic Bach-style audio is generated locally for the optional audio task.
 #
 set -e
 
@@ -42,7 +42,7 @@ AUDIO_DIR="data/audio"
 mkdir -p "$AUDIO_DIR"
 if [ ! -f "$AUDIO_DIR/bach.wav" ]; then
     echo "Generating synthetic Bach audio..."
-    PYTHONPATH=/dev/shm/pkgs python3 data/generate_audio.py "$AUDIO_DIR/bach.wav"
+    python3 data/generate_audio.py "$AUDIO_DIR/bach.wav"
 else
     echo "Bach audio already exists, skipping generation."
 fi

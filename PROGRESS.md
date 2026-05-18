@@ -25,6 +25,7 @@ Current milestone is `method_runs` after continuation-audit reset. The latest co
 - `scoring/reference.json` and `scoring/scores.json` now use only metrics declared in the schema.
 - `scoring/TARGETS.md` now lists only experiments that have score entries.
 - `param_count` is included as the constraint metric for the optimizer-only claim.
+- `environment/container.def` no longer references a previous workspace's absolute host paths for LPIPS files; it now depends only on pip-installed LPIPS weights and the offline Torch cache under `data/downloads/torch`.
 
 ## Deviations from Paper
 

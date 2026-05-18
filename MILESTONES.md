@@ -61,3 +61,8 @@
 - Continuation audit reset the active milestone below the prior `core_claim` as required.
 - The implementation is real and method-specific, and the previous scores are plausible, but the current beta-0.9 method has not yet produced fresh compute-node scores.
 - Submitting a beta-0.9 six-image Kodak run to restore `core_claim` or `core_claim_plus` from corrected artifacts.
+
+### [2026-05-18 17:20] - method_runs
+- Removed a stale `%files` dependency from `environment/container.def` that pointed at an older host workspace path and would have broken fresh container builds.
+- The container now relies on pip-packaged LPIPS weights plus the offline AlexNet cache populated by `scripts/download.sh`, which matches the runtime path used by `method/` and `eval/`.
+- The next submission remains the fresh six-image Kodak beta-0.9 rerun needed to restore `core_claim` from corrected artifacts.
