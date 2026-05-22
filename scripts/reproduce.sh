@@ -17,8 +17,8 @@ echo "=== End-to-End INR Reproduction ==="
 # artifact-backed evaluation, and scoring/validation at the end. The job-sized
 # runner processes at most MAX_IMAGES_PER_RUN pending Kodak images per call, so
 # loop until every requested image is complete.
-IMAGE_IDS="${IMAGE_IDS:-kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 kodim07 kodim08 kodim09 kodim10 kodim11 kodim12}"
-MAX_IMAGES_PER_RUN="${MAX_IMAGES_PER_RUN:-7}"
+IMAGE_IDS="${IMAGE_IDS:-kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 kodim07 kodim08 kodim09 kodim10 kodim11 kodim12 kodim13 kodim14 kodim15 kodim16 kodim17 kodim18}"
+MAX_IMAGES_PER_RUN="${MAX_IMAGES_PER_RUN:-6}"
 
 while true; do
   IMAGE_IDS="$IMAGE_IDS" MAX_IMAGES_PER_RUN="$MAX_IMAGES_PER_RUN" bash scripts/run.sh

@@ -2,7 +2,7 @@
 
 ## Current Status
 
-Current milestone is `method_runs` after continuation-audit reset. The historical twelve-image real-Kodak run still supports the paper's central image-overfitting claim, but the active method now uses the paper's beta-0.9 setting and therefore needs fresh artifacts before restoring `core_claim`. The latest beta-0.9 compute job was cut off by the scheduler's 1-hour wall clock after completing `kodim01` through `kodim08`, so the workspace now has a trustworthy partial rerun plus a patched shard-based runner to finish `kodim09` through `kodim12`.
+Current milestone is `core_claim_plus`. The corrected beta-0.9 run now has complete artifact-backed results for real Kodak `kodim01` through `kodim12`, and `python3 validate.py --compare` passes with the method-agnostic evaluator.
 
 ## What Works
 
@@ -44,15 +44,15 @@ Job `b35f5787-40a` completed successfully on real Kodak `kodim01` through `kodim
 
 This historically supported `core_claim_plus`: Muon substantially improved a vanilla ReLU MLP over Adam at the same parameter count on multiple images and moved it close to the ReLU Fourier-feature baseline, without increasing the ReLU MLP parameter budget. Because the active implementation now uses the paper's beta-0.9 setting, fresh beta-0.9 artifacts are required before restoring `core_claim` or `core_claim_plus`.
 
-## Latest Beta-0.9 Partial Rerun
+## Latest Beta-0.9 Rerun
 
-Job `c92b47d5-3f5` ran the fresh beta-0.9 Kodak rerun from scratch under `checkpoints/core_fullbatch_beta09` and was killed by the scheduler at the 3600-second job limit during `kodim09`; there were no NaNs, crashes, or optimizer path issues. The completed shared subset currently covers `kodim01` through `kodim08`, with these averages from the saved best-checkpoint records:
+The corrected beta-0.9 Kodak rerun under `checkpoints/core_fullbatch_beta09` now covers `kodim01` through `kodim12`, with all three core methods present for each image. The current `scoring/scores.json` aggregate is:
 
-- ReLU MLP + Adam: PSNR 22.09, SSIM 0.4982, 272,703 parameters
-- ReLU MLP + Muon: PSNR 28.97, SSIM 0.8255, 272,703 parameters
-- ReLU FFN + Adam: PSNR 33.29, SSIM 0.9221, 264,195 parameters
+- ReLU MLP + Adam: PSNR 22.57, SSIM 0.5378, LPIPS 0.6634, 272,703 parameters
+- ReLU MLP + Muon: PSNR 30.05, SSIM 0.8388, LPIPS 0.2884, 272,703 parameters
+- ReLU FFN + Adam: PSNR 33.78, SSIM 0.9205, LPIPS 0.1007, 264,195 parameters
 
-This partial rerun already shows the expected ordering on multiple real images, but LPIPS-backed `scores.json` and the remaining four images still need a clean compute-node pass before the active milestone can be restored above `method_runs`.
+This restores `core_claim_plus`: the paper's actual Muon update rule substantially improves a vanilla ReLU MLP over Adam at the same parameter count across multiple real Kodak images, and moves the MLP close to the Fourier-feature Adam baseline.
 
 ## Fixes Made After Job `c92b47d5-3f5`
 
@@ -62,10 +62,9 @@ This partial rerun already shows the expected ordering on multiple real images, 
 
 ## Next Submitted Job
 
-The next job resumes `checkpoints/core_fullbatch_beta09` from the partial state left by `c92b47d5-3f5`, completes `kodim09` through `kodim12`, refreshes `scoring/scores.json` after each completed image, and reruns `python3 validate.py --compare` once the shard is done.
+The next job resumes `checkpoints/core_fullbatch_beta09`, skips completed images `kodim01` through `kodim12`, trains the same three methods on `kodim13` through `kodim18`, refreshes `scoring/scores.json` after each completed image, and reruns `python3 validate.py --compare` once the shard is done.
 
 ## What Remains
 
-- Complete the beta-0.9 twelve-image Kodak rerun and compare it with the earlier twelve-image aggregate.
 - Continue from `kodim12` to `kodim18` and optionally the full 24-image Kodak benchmark from Table 1.
 - Optionally add audio overfitting as a secondary modality.

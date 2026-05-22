@@ -36,8 +36,8 @@ Check off items as you complete them. Order doesn't matter — work however make
 
 ## Milestones
 - [x] `method_runs` — executes end-to-end without errors
-- [ ] `core_claim` — pending beta-0.9 rerun after continuation audit reset
-- [ ] `core_claim_plus` — pending beta-0.9 multi-image results
+- [x] `core_claim` — corrected beta-0.9 ReLU MLP Muon beats Adam on real Kodak at fixed parameter count
+- [x] `core_claim_plus` — corrected beta-0.9 multi-image Kodak subset completed
 - [ ] `secondary_claims`
 - [ ] `majority`
 - [ ] `near_complete`

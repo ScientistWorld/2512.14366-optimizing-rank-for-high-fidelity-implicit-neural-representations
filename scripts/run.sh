@@ -2,15 +2,15 @@
 # Regenerate the corrected Kodak image-overfitting comparison after the audit
 # fixes: paper/official layer depths, full-batch image fitting, and Muon only
 # on hidden-layer weights with input/output weights and biases handled by Adam.
-# This writes a fresh beta-0.9 artifact tree, resumes safely if interrupted,
-# and shards long sweeps so each GPU job stays under the 1-hour wall clock.
+# This resumes the beta-0.9 artifact tree, skips completed images, and shards
+# long sweeps so each GPU job stays under the observed 1-hour wall clock.
 set -e
 cd /home/user
 
 CORE_ROOT="checkpoints/core_fullbatch_beta09"
-DEFAULT_IMAGE_IDS="kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 kodim07 kodim08 kodim09 kodim10 kodim11 kodim12"
+DEFAULT_IMAGE_IDS="kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 kodim07 kodim08 kodim09 kodim10 kodim11 kodim12 kodim13 kodim14 kodim15 kodim16 kodim17 kodim18"
 IMAGE_IDS="${IMAGE_IDS:-$DEFAULT_IMAGE_IDS}"
-MAX_IMAGES_PER_RUN="${MAX_IMAGES_PER_RUN:-7}"
+MAX_IMAGES_PER_RUN="${MAX_IMAGES_PER_RUN:-6}"
 mkdir -p "$CORE_ROOT"
 
 echo "=== Verifying Muon parameter split ==="

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -77,3 +77,9 @@
 - Before timeout it completed all three methods on `kodim01` through `kodim08`, where the saved best-checkpoint records already show ReLU MLP + Muon averaging PSNR 28.97 and SSIM 0.8255 versus ReLU MLP + Adam at PSNR 22.09 and SSIM 0.4982 on the shared eight-image subset.
 - Fixed an evaluation honesty bug exposed by the interrupted run: `eval/evaluate.py` now aggregates only over the shared completed image set across methods, so partial sweeps cannot compare different image subsets.
 - Updated `scripts/run.sh` and `scripts/reproduce.sh` to process the Kodak sweep in resumable shards, refresh `scoring/scores.json` after each completed image, and finish the remaining `kodim09` through `kodim12` images in the next submission.
+
+### [2026-05-22 14:00] - core_claim_plus
+- Verified that the corrected beta-0.9 artifact tree contains complete records for `kodim01` through `kodim12` for ReLU MLP + Adam, ReLU MLP + Muon, and ReLU FFN + Adam.
+- `python3 validate.py --compare` passed with method-agnostic artifact evaluation and import-separation checks.
+- The twelve-image aggregate restores `core_claim_plus`: ReLU MLP + Muon reached PSNR 30.05, SSIM 0.8388, LPIPS 0.2884 at 272,703 parameters, versus ReLU MLP + Adam at PSNR 22.57, SSIM 0.5378, LPIPS 0.6634 at the same parameter count.
+- Prepared the next shard to extend the same corrected run to `kodim18`.

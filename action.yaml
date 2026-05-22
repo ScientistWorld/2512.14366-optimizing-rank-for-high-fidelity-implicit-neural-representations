@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Resume the fresh beta-0.9 Kodak rerun from its eight completed images, finish kodim09 through kodim12 under checkpoints/core_fullbatch_beta09, refresh scores after each completed image, and validate with the shared-subset evaluator fix."
+milestone: core_claim_plus
+notes: "Extend the corrected beta-0.9 Kodak run from the verified twelve-image subset through kodim18, refreshing artifact-backed scores after each image and validating with python3 validate.py --compare."
