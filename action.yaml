@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Alternating Kodak split with 12 odd-numbered train images and 12 even-numbered held-out test images; 4 Kodak metrics and 3 core-claim metrics per slice; scripts written, scores produced later."
+notes: ""
