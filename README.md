@@ -20,27 +20,31 @@ Implicit Neural Representations (INRs) parameterize signals as continuous functi
 
 # Problem Definition
 
-## Research Question
+## Task
 
-How can coordinate-based Implicit Neural Representations (INRs) fit natural signals with high fidelity while keeping model size, architecture family, data, and training protocol fixed? The primary benchmark asks whether a vanilla ReLU MLP can close the reconstruction-quality gap to stronger encoded INR baselines without increasing its parameter count.
+Fit coordinate-based neural representations to natural signals. Given a target signal and normalized coordinates, a method must learn a continuous function that maps each coordinate to the corresponding signal value and then emit reconstruction artifacts that can be scored by the shared evaluator.
+
+The primary reproduced benchmark is single-image overfitting on the 24-image Kodak suite. Each image is treated as an independent fitting problem: the model sees only the target image it is fitting and is evaluated by reconstructing that same image.
 
 ## Why It Matters
 
-Implicit Neural Representations (INRs) parameterize signals as continuous functions, enabling modeling of images, audio, 3D shapes, medical scans, and neural radiance fields. The ability to represent fine details determines quality for applications like image compression, medical imaging, and novel view synthesis. A useful solution should improve reconstruction quality without relying on extra model capacity or a different dataset.
+Coordinate-based neural representations are used to model images, audio, geometry, medical scans, and view-synthesis scenes as continuous functions. Their practical value depends on whether they can preserve fine detail under fixed data and model-capacity budgets. A useful improvement should raise reconstruction fidelity without relying on extra target data, pretrained reconstruction shortcuts, or hidden increases in parameter count.
 
 ## Success Criteria
 
-A successful solution should:
-- Enable ReLU MLPs to reconstruct high-detail signals with quality comparable to Fourier Feature Network baselines
-- Maintain or improve performance across multiple signal modalities (images, audio, SDFs)
-- Work across different architectures (not just ReLU MLPs)
-- Show measurable improvements in reconstruction quality (PSNR, SSIM, perceptual metrics like LPIPS)
+A successful method should:
+- Improve reconstruction fidelity on the provided signals.
+- Preserve perceptual and structural detail, not just average pixel accuracy.
+- Report model size so quality gains can be interpreted against capacity.
+- Generalize across multiple target images rather than succeeding on one cherry-picked example.
+- Produce reusable prediction artifacts that can be scored by `scripts/evaluate.sh`.
 
 ## Key Challenges
 
-1. **High-frequency detail**: Fine textures and sharp transitions are difficult for coordinate networks to reconstruct accurately
-2. **Fixed capacity**: Improvements should not come from increasing parameter count or adding new input information
-3. **General applicability**: Solutions should work across different INR architectures and signal types
+1. **High-frequency detail**: Fine textures, edges, and sharp transitions are difficult to reconstruct accurately.
+2. **Capacity control**: Improvements should not come only from using more parameters.
+3. **Perceptual quality**: Numerically small pixel errors can still produce visible artifacts.
+4. **Robust aggregation**: Scores should be computed over a common completed image set across methods.
 
 ---
 
@@ -110,87 +114,46 @@ Using Muon optimizer instead of Adam for INR training substantially improves rec
 
 # Evaluation
 
+## Primary Benchmark
+
+The main evaluation is image overfitting on the Kodak image suite. Each method trains one independent coordinate-to-RGB representation per image and writes a prediction record for every completed target. The evaluator reads those records and compares each reconstructed image with its matching ground truth image.
+
+Evaluation is artifact-based: `eval/` does not import method code and does not rerun training. Any future method can be scored if it writes the same record format.
+
 ## Metrics
 
-All metrics are computed between the ground truth signal and the INR reconstruction.
+All metrics compare a method's saved reconstruction with the ground truth signal.
 
-### Image Representation
-- **PSNR** (Peak Signal-to-Noise Ratio, dB): Higher is better. Measures pixel-level reconstruction quality.
-- **SSIM** (Structural Similarity Index): Higher is better (0-1 scale). Measures structural fidelity.
-- **LPIPS** (Learned Perceptual Image Patch Similarity): Lower is better (0-1 scale). Measures perceptual similarity using a pretrained AlexNet network, matching the paper's released image-fitting code.
+- **PSNR**: Higher is better. Measures pixel-level reconstruction quality in decibels.
+- **SSIM**: Higher is better. Measures structural similarity.
+- **LPIPS**: Lower is better. Measures perceptual dissimilarity using a fixed pretrained image metric.
+- **Edge PSNR**: Higher is better. Train/test diagnostic metric focused on edge pixels.
+- **Color MAE**: Lower is better. Train/test diagnostic metric for average color error.
+- **Parameter count**: Lower is better when reconstruction quality is comparable. This is a constraint metric, not a standalone objective.
 
-### Audio Representation
-- **SNR** (Signal-to-Noise Ratio, dB): Higher is better. Measures reconstruction quality in the signal domain.
-- **SI-SNR** (Scale-Invariant SNR, dB): Higher is better. SNR variant that removes scale dependency.
+## Artifact Contract
 
-### 3D Shape Representation (SDFs)
-- **Chamfer Distance** (CD × 10⁴): Lower is better. Measures point-wise distance between predicted and ground truth SDF surfaces.
-- **IoU** (Intersection over Union): Higher is better. Volumetric overlap between predicted and ground truth shapes.
+Methods write outputs under a checkpoint/output directory. `scripts/evaluate.sh` expects JSON record files with enough information to locate:
 
-### CT Reconstruction & Super-Resolution (Inverse Problems)
-- Same metrics as image representation: PSNR, SSIM, LPIPS.
+- the ground-truth image identifier,
+- the saved reconstruction image,
+- the method identifier,
+- the final checkpoint or completion marker,
+- the reported parameter count.
 
-### NeRF (Novel View Synthesis)
-- Same metrics as image representation: PSNR, SSIM, LPIPS.
+Interrupted runs are handled conservatively. A record is counted only when the evaluator can confirm a completed artifact for the same method and target image. Aggregates are computed on the shared completed target set across compared methods, so partial sweeps cannot compare different image subsets.
 
-## Baselines and Targets
+## Scoring Files
 
-### Image Overfitting (Kodak Dataset, 24 images at 768×512)
-| Model | Adam PSNR | Muon PSNR | Adam LPIPS | Muon LPIPS |
-|-------|-----------|-----------|------------|------------|
-| ReLU MLP | 22.83 | 30.04 | 0.653 | 0.290 |
-| ReLU FFN | 31.21 | 40.34 | 0.192 | 0.019 |
-| Gaussian MLP | 35.28 | 40.81 | 0.059 | 0.013 |
-| SIREN | 39.33 | 41.43 | 0.019 | 0.011 |
-| WIRE | 32.43 | 42.99 | 0.224 | 0.007 |
-| FINER | 39.87 | 42.59 | 0.013 | 0.005 |
+- `scoring/reference.json` contains paper-reported context values and the metric weights used by the gym.
+- `scoring/scores.json` contains reproduced full-benchmark scores generated by `scripts/evaluate.sh`.
+- `scoring/scores_train.json` and `scoring/scores_test.json` contain visible and held-out diagnostic slices when the split evaluator is used.
 
-The most notable result: **Muon enables a vanilla ReLU MLP to reach ~30 dB PSNR, matching ReLU FFN with Adam** (~31 dB).
+The published reference values are context for comparison; future agents are scored on scientific metrics such as reconstruction quality and capacity, not on matching the paper exactly.
 
-### Audio Overfitting (Bach Cello Suite, 6-second clip)
-| Model | Adam SNR | Muon SNR | Adam SI-SNR | Muon SI-SNR |
-|-------|----------|----------|-------------|-------------|
-| ReLU FFN | 8.23 | 19.71 | 7.58 | 19.67 |
-| Gaussian FFN | 38.73 | 43.99 | 38.73 | 43.99 |
-| SIREN | 38.37 | 47.85 | 38.37 | 47.85 |
-| FINER | 26.48 | 36.11 | 26.47 | 36.11 |
+## Train/Test Diagnostics
 
-## Evaluation Protocol
-
-### Image Overfitting (Primary Benchmark)
-1. Use the Kodak dataset (24 images, 768×512 resolution)
-2. Train INR on each image independently from scratch
-3. Normalize coordinates to [−1, 1]
-4. Training: 5000 epochs with cosine annealing LR schedule (min LR = 10⁻⁶)
-5. Log metrics every 500 epochs, report final metrics
-6. Select best hyperparameters via LPIPS on first image, then apply to all
-7. Report mean ± std across all 24 images
-
-### Architecture Specifications (Image Overfitting)
-- **ReLU MLP**: 5-layer MLP (input→hidden→hidden→hidden→output), 300 hidden dimensions
-- **ReLU FFN**: 4-layer MLP with Fourier Feature encoding (σ=10), 256 hidden dimensions
-- **Gaussian MLP**: 5-layer MLP with Gaussian activation (scale=30), 300 hidden dims
-- **Gaussian FFN**: 4-layer MLP with Fourier Features + Gaussian activation
-- **SIREN**: 5-layer MLP with sin activation (ω₀=40, ω_hidden=40)
-- **WIRE**: 5-layer MLP with WIRE activation (σ=10, ω=20)
-- **FINER**: 5-layer MLP with variable-periodic activations
-
-### Audio Overfitting
-1. Normalize coordinates to [−100, 100] for SIREN/FINER, [−1, 1] for others
-2. Train for 5000 epochs with cosine annealing
-3. Report SNR and SI-SNR
-
-### SDF Overfitting
-1. Stanford 3D Scanning Repository shapes (Armadillo, Thai Statue)
-2. 8 hidden layers, 32 hidden dimensions
-3. 200,000 iterations with exponential LR decay
-4. Report Chamfer Distance and IoU
-
-### Inverse Problems (CT, SISR, NeRF)
-- Follow domain-specific protocols as detailed in the paper
-- CT: 100-projection sparse-view reconstruction
-- SISR: 4× upsampling on DIV2K image 0001.png
-- NeRF: 25-image sparse-view training on synthetic scenes
+The optional train/test evaluation uses disjoint Kodak subsets. Both slices use the same artifact interface and method identifiers. The split is intended to catch methods that exploit visible evaluation details while preserving the same underlying reconstruction task.
 
 ---
 
@@ -981,6 +944,136 @@ Jobs killed at 1-hour timeout. Need multiple sequential jobs to complete all con
 - The final full-Kodak aggregate is ReLU MLP + Muon PSNR 29.55 and LPIPS 0.3048 versus ReLU MLP + Adam PSNR 22.78 and LPIPS 0.6517 at the same 272,703-parameter budget.
 - ReLU FFN + Adam reaches PSNR 33.69 and LPIPS 0.1074 at 264,195 parameters, so the reproduced Muon ReLU MLP substantially closes the gap to the Fourier-feature baseline while preserving the optimizer-only parameter-count constraint.
 - `python3 validate.py --compare` passed on the compute node with method-agnostic artifact evaluation and import-separation checks.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 8m | **GPU**: 0.0h
+- **Jobs**: 48 total (19 completed, 21 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-04 07:38] - none
+- Read the paper and drafted the method-agnostic problem and evaluation briefings.
+- Identified the core claim: Muon-trained ReLU MLP INRs improve image overfitting quality while keeping the ReLU MLP parameter budget fixed.
+
+### [2026-04-16 22:16] - method_runs
+- Implemented the paper's INR architectures and Muon optimizer path in `method/`.
+- Completed end-to-end Kodak image overfitting runs on a reduced image subset.
+- Existing results show ReLU MLP + Muon improves over ReLU MLP + Adam on the reproduced subset, but the repaired method-agnostic artifact/evaluation path still needs compute-node verification before claiming `core_claim`.
+
+### [2026-04-17 04:33] - method_runs
+- Reworked evaluation so `eval/` scores saved prediction artifacts without importing `method/`.
+- Added checkpoint export code to render legacy method checkpoints into reusable prediction records.
+- Updated scoring files so every target has matching reference and reproduced score entries, including the parameter-count constraint.
+
+### [2026-04-17 04:40] - method_runs
+- Audited the continuation workspace and found the previous Muon parameter split was too broad: input/output weight matrices were also receiving Muon updates.
+- Fixed the optimizer routing so only hidden Linear weights use Muon and auxiliary Adam handles input/output weights and biases, matching the paper.
+- Replaced the synthetic Kodak substitute with the real Kodak image suite from the verified `r0k.us` source.
+- Prepared a new compute job to regenerate the core-claim scores from scratch on real Kodak `kodim01`.
+
+### [2026-04-17 05:09] - method_runs
+- Cancelled the first repaired compute run after logs showed the Muon trajectory collapsed while the Adam baseline trained normally.
+- Initially interpreted the parameter-count mismatch as an extra hidden-to-hidden layer and submitted a shallower smoke run with assertions.
+- The later official-code audit superseded this interpretation; the shallower smoke run remains useful only as an end-to-end method-runs check.
+
+### [2026-04-17 06:12] - method_runs
+- Completed the fixed-split real-Kodak run end to end: ReLU MLP + Muon improved over ReLU MLP + Adam on `kodim01`, but stayed far below the ReLU FFN + Adam baseline.
+- Audited the paper's released code and found the prior layer-count correction was wrong: the paper's 5-layer MLP has three hidden-to-hidden layers, and the 4-layer FFN has two hidden-to-hidden layers after Fourier features.
+- Restored the paper/official layer counts, switched the next core run to full-batch image fitting, and updated LPIPS to the released code's AlexNet backend.
+
+### [2026-04-17 06:13] - core_claim
+- Completed the paper-depth, full-batch real-Kodak `kodim01` run with artifact-backed evaluation.
+- ReLU MLP + Muon reached PSNR 26.42, SSIM 0.7848, LPIPS 0.3329 at 272,703 parameters, versus ReLU MLP + Adam at PSNR 19.96, SSIM 0.3271, LPIPS 0.8194 with the same parameter count.
+- ReLU FFN + Adam reached PSNR 29.96, SSIM 0.9079, LPIPS 0.1207 at 264,195 parameters, so the reproduced Muon MLP substantially closes the gap while preserving the paper's parameter-count constraint.
+- `python3 validate.py --compare` passed on the compute node; the next job expands the same comparison to `kodim01` through `kodim06` for `core_claim_plus`.
+
+### [2026-04-17 06:52] - core_claim_plus
+- Completed the six-image real-Kodak expansion on `kodim01` through `kodim06` with the same paper-depth, full-batch protocol.
+- Aggregate ReLU MLP + Muon reached PSNR 29.53, SSIM 0.8196, LPIPS 0.2893 at 272,703 parameters, versus ReLU MLP + Adam at PSNR 23.10, SSIM 0.5188, LPIPS 0.6526 with the same parameter count.
+- ReLU FFN + Adam reached PSNR 33.38, SSIM 0.9191, LPIPS 0.1022 at 264,195 parameters; Muon preserved the paper's optimizer-only parameter constraint and reproduced the expected ordering on multiple images.
+- `python3 validate.py --compare` passed on the compute node; the next job extends the same cached-artifact run to `kodim12`.
+
+### [2026-04-17 07:40] - core_claim_plus
+- Completed the twelve-image real-Kodak expansion on `kodim01` through `kodim12`.
+- Aggregate ReLU MLP + Muon reached PSNR 30.53, SSIM 0.8453, LPIPS 0.2718 at 272,703 parameters, versus ReLU MLP + Adam at PSNR 22.73, SSIM 0.5423, LPIPS 0.6548 with the same parameter count.
+- ReLU FFN + Adam reached PSNR 33.78, SSIM 0.9205, LPIPS 0.1007 at 264,195 parameters; the ReLU MLP Muon score is now within the same scale as the paper's full Kodak average while preserving the parameter constraint.
+- `python3 validate.py --compare` passed on the compute node; the next job extends the same cached-artifact run to `kodim18`.
+
+### [2026-04-17 10:44] - core_claim_plus
+- The queued `kodim18` expansion was cancelled before it started, so it produced no new artifacts.
+- Corrected Muon's momentum beta from 0.95 to 0.9 and the default auxiliary Adam betas to `(0.9, 0.999)`, matching Appendix A.
+- Prepared a fresh `checkpoints/core_fullbatch_beta09` six-image rerun so the corrected optimizer results are not mixed with earlier artifacts.
+
+### [2026-04-17 10:48] - method_runs
+- Continuation audit reset the active milestone below the prior `core_claim` as required.
+- The implementation is real and method-specific, and the previous scores are plausible, but the current beta-0.9 method has not yet produced fresh compute-node scores.
+- Submitting a beta-0.9 six-image Kodak run to restore `core_claim` or `core_claim_plus` from corrected artifacts.
+
+### [2026-05-18 17:20] - method_runs
+- Removed a stale `%files` dependency from `environment/container.def` that pointed at an older host workspace path and would have broken fresh container builds.
+- The container now relies on pip-packaged LPIPS weights plus the offline AlexNet cache populated by `scripts/download.sh`, which matches the runtime path used by `method/` and `eval/`.
+- The immediate packaging blocker for the corrected beta-0.9 rerun is resolved, and the continuation audit below expands that rerun to a twelve-image subset.
+
+### [2026-05-18 17:20] - method_runs
+- Continuation audit confirmed that `method/` still implements the paper's actual optimizer-level method: Muon orthogonalizes hidden 2D weight updates with Newton-Schulz iterations while Adam handles the auxiliary parameters.
+- `eval/` remains method-agnostic and scores saved prediction records rather than rerunning training, so the existing twelve-image scores are honest even though they predate the beta-0.9 correction.
+- To push beyond the restored minimum, the next submission upgrades the fresh beta-0.9 rerun from six Kodak images to `kodim01` through `kodim12`, targeting `core_claim_plus` if the job completes cleanly.
+
+### [2026-05-18 18:35] - method_runs
+- The first fresh beta-0.9 twelve-image rerun was killed by the scheduler's 3600-second wall clock, not by optimizer instability or a data bug.
+- Before timeout it completed all three methods on `kodim01` through `kodim08`, where the saved best-checkpoint records already show ReLU MLP + Muon averaging PSNR 28.97 and SSIM 0.8255 versus ReLU MLP + Adam at PSNR 22.09 and SSIM 0.4982 on the shared eight-image subset.
+- Fixed an evaluation honesty bug exposed by the interrupted run: `eval/evaluate.py` now aggregates only over the shared completed image set across methods, so partial sweeps cannot compare different image subsets.
+- Updated `scripts/run.sh` and `scripts/reproduce.sh` to process the Kodak sweep in resumable shards, refresh `scoring/scores.json` after each completed image, and finish the remaining `kodim09` through `kodim12` images in the next submission.
+
+### [2026-05-22 14:00] - core_claim_plus
+- Verified that the corrected beta-0.9 artifact tree contains complete records for `kodim01` through `kodim12` for ReLU MLP + Adam, ReLU MLP + Muon, and ReLU FFN + Adam.
+- `python3 validate.py --compare` passed with method-agnostic artifact evaluation and import-separation checks.
+- The twelve-image aggregate restores `core_claim_plus`: ReLU MLP + Muon reached PSNR 30.05, SSIM 0.8388, LPIPS 0.2884 at 272,703 parameters, versus ReLU MLP + Adam at PSNR 22.57, SSIM 0.5378, LPIPS 0.6634 at the same parameter count.
+- Prepared the next shard to extend the same corrected run to `kodim18`.
+
+### [2026-05-22 14:13] - core_claim_plus
+- Continuation audit found the implementation real and method-specific: Muon orthogonalizes hidden weight updates with Newton-Schulz iterations while Adam handles auxiliary parameters.
+- Confirmed the evaluator is independent from `method/`, consumes saved prediction records, and `scripts/evaluate.sh`/`python3 validate.py --compare` pass on the current artifacts.
+- Extended the default reproducible Kodak target to all 24 images; the next submitted shard processes the first six incomplete images while preserving the completed twelve-image result.
+
+### [2026-05-22 15:07] - core_claim_plus
+- Job `57a728de-b07` was killed by the one-hour scheduler timeout, but it completed new artifact-backed runs through `kodim17`.
+- The stricter completion audit found one older partial `kodim09` Adam record, so the current complete-artifact aggregate covers 16 images and still supports `core_claim_plus`: ReLU MLP + Muon reaches PSNR 29.46 and LPIPS 0.3119 versus ReLU MLP + Adam at PSNR 22.75 and LPIPS 0.6706 with the same 272,703 parameters.
+- Fixed the resumability contract so partial best-checkpoint records from interrupted jobs are not counted complete unless the matching final checkpoint exists.
+- Reduced the default shard size to two incomplete images and prepared the next job to repair incomplete `kodim09`/`kodim18` methods and advance the full-Kodak sweep.
+
+### [2026-05-22 15:23] - core_claim_plus
+- Job `c899715e-0c9` completed successfully and repaired all known partial artifacts: `kodim09` Adam now has a final checkpoint, and `kodim18` has all three core methods.
+- The corrected beta-0.9 aggregate now covers 18 real Kodak images: ReLU MLP + Muon reaches PSNR 29.57 and LPIPS 0.3090 versus ReLU MLP + Adam at PSNR 22.75 and LPIPS 0.6662 with the same 272,703 parameters.
+- `python3 validate.py --compare` passed on the compute node after artifact-backed scoring.
+- Increased the next shard size to four incomplete images, targeting `kodim19` through `kodim22` while staying below the earlier six-image timeout point.
+
+### [2026-05-22 16:05] - core_claim_plus
+- Job `f7159dfb-be9` completed successfully and added complete final-checkpoint-backed records for `kodim19` through `kodim22`.
+- The corrected beta-0.9 aggregate now covers 22 real Kodak images: ReLU MLP + Muon reaches PSNR 29.49 and LPIPS 0.3097 versus ReLU MLP + Adam at PSNR 22.75 and LPIPS 0.6573 with the same 272,703 parameters.
+- `python3 validate.py --compare` passed on the compute node after the 22-image artifact-backed scoring update.
+- Reduced the next shard size to two incomplete images so the next job can finish the full 24-image Kodak Table 1 subset with `kodim23` and `kodim24`.
+
+### [2026-05-22 16:36] - core_claim_plus
+- Job `105a6a82-9d5` completed successfully and finished the corrected beta-0.9 Kodak core comparison on all 24 real Kodak images.
+- The final full-Kodak aggregate is ReLU MLP + Muon PSNR 29.55 and LPIPS 0.3048 versus ReLU MLP + Adam PSNR 22.78 and LPIPS 0.6517 at the same 272,703-parameter budget.
+- ReLU FFN + Adam reaches PSNR 33.69 and LPIPS 0.1074 at 264,195 parameters, so the reproduced Muon ReLU MLP substantially closes the gap to the Fourier-feature baseline while preserving the optimizer-only parameter-count constraint.
+- `python3 validate.py --compare` passed on the compute node with method-agnostic artifact evaluation and import-separation checks.
+
+### [2026-05-22 16:57] - core_claim_plus
+- Audited the final package and restored `scripts/run.sh` as the canonical resumable shard runner so fresh reproductions train missing Kodak artifacts before scoring.
+- Updated `scoring/EXPERIMENTS.md` to match the completed all-24-image Kodak artifact set.
+- Removed generated `jobs/` scheduler artifacts from git tracking while keeping them ignored.
+- Local `bash -n` checks and `python3 validate.py --compare` pass after packaging cleanup.
+
+### [2026-05-22 16:59] - core_claim_plus
+- Final verifier audit confirmed the full-Kodak artifact-backed scores still validate at `core_claim_plus`.
+- Rewrote from-scratch-facing problem, evaluation, experiment, target, constraint, and direction docs to remove method-specific leakage while preserving the benchmark rules.
+- Cleaned tracked root/generated artifacts from the repository index and kept them ignored for future runs.
 
 </details>
 
