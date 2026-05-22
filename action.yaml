@@ -1,8 +1,9 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+# This iteration writes files only — do NOT submit compute jobs.
+# Once you set action to 'done', STOP immediately.
+# Do NOT sleep, poll, or wait. The system reads this file
+# only after your turn ends.
+action: pending
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Completed the corrected beta-0.9 full-Kodak core reproduction. All 24 Kodak images have final-checkpoint-backed records for ReLU MLP + Adam, ReLU MLP + Muon, and ReLU FFN + Adam; scoring/scores.json reports Muon PSNR 29.55 vs Adam 22.78 at the same 272,703 parameters, and python3 validate.py --compare passed."
+notes: ""
