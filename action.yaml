@@ -1,5 +1,5 @@
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Final verifier audit complete: full-Kodak core_claim_plus scores validate, method-agnostic docs are cleaned, and generated/root artifacts are untracked."
+notes: "Run a bounded secondary Table 1 shard: train ReLU FFN + Muon on kodim01/kodim02, then evaluate against existing ReLU FFN + Adam artifacts without disturbing the full-Kodak core_claim_plus aggregate."

@@ -123,3 +123,8 @@
 - Final verifier audit confirmed the full-Kodak artifact-backed scores still validate at `core_claim_plus`.
 - Rewrote from-scratch-facing problem, evaluation, experiment, target, constraint, and direction docs to remove method-specific leakage while preserving the benchmark rules.
 - Cleaned tracked root/generated artifacts from the repository index and kept them ignored for future runs.
+
+### [2026-05-22 17:05] - core_claim_plus
+- Audited the completed package and confirmed `python3 validate.py --compare` still passes with the full-Kodak core comparison.
+- Added a separate secondary scoring path for the ReLU FFN Adam-vs-Muon Table 1 claim so partial secondary sweeps cannot shrink the completed 24-image core aggregate.
+- Prepared the next GPU shard to train ReLU FFN + Muon on `kodim01` and `kodim02`; no higher milestone is claimed until those artifacts finish and validate.

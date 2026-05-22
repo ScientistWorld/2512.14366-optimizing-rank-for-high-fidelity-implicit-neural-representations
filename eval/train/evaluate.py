@@ -283,9 +283,20 @@ def aggregate_methods(results, method_names, image_ids):
     return aggregated
 
 
+CORE_METHODS = ('relu_mlp_adam', 'relu_mlp_muon', 'relu_ffn_adam')
+SECONDARY_METHOD_GROUPS = {
+    'image_overfitting_relu_ffn_muon': ('relu_ffn_adam', 'relu_ffn_muon'),
+}
+
+
+def available_methods(results, method_names):
+    present = {result['method_name'] for result in results}
+    return [name for name in method_names if name in present]
+
+
 def build_scores(results):
-    method_names = sorted({result['method_name'] for result in results})
-    if not method_names:
+    core_methods = available_methods(results, CORE_METHODS)
+    if not core_methods:
         raise ValueError(f'No methods found on the {SLICE_NAME} slice')
 
     scores = {
@@ -296,8 +307,8 @@ def build_scores(results):
         }
     }
 
-    shared_ids = shared_image_ids(results, method_names, 'image_overfitting_kodak')
-    kodak_results = aggregate_methods(results, method_names, shared_ids)
+    shared_ids = shared_image_ids(results, core_methods, 'image_overfitting_kodak')
+    kodak_results = aggregate_methods(results, core_methods, shared_ids)
     for method_name, entry in kodak_results.items():
         scores['experiments']['image_overfitting_kodak']['results'][method_name] = entry
         scores['experiments']['image_overfitting_core_claim']['results'][method_name] = {
@@ -307,6 +318,17 @@ def build_scores(results):
             'lpips': entry['lpips'],
             'param_count': entry['param_count'],
         }
+
+    for experiment_name, method_group in SECONDARY_METHOD_GROUPS.items():
+        methods = available_methods(results, method_group)
+        if len(methods) != len(method_group):
+            continue
+
+        shared_ids = shared_image_ids(results, methods, experiment_name)
+        experiment_results = aggregate_methods(results, methods, shared_ids)
+        scores['experiments'][experiment_name] = {'results': {}}
+        for method_name, entry in experiment_results.items():
+            scores['experiments'][experiment_name]['results'][method_name] = entry
 
     return scores
 

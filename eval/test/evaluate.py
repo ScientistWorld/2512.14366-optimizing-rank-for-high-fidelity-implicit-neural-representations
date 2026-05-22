@@ -299,11 +299,22 @@ def aggregate_methods(results, method_names, image_ids):
     return aggregated
 
 
+CORE_METHODS = ('relu_mlp_adam', 'relu_mlp_muon', 'relu_ffn_adam')
+SECONDARY_METHOD_GROUPS = {
+    'image_overfitting_relu_ffn_muon': ('relu_ffn_adam', 'relu_ffn_muon'),
+}
+
+
+def available_methods(results, method_names):
+    present = {result['method_name'] for result in results}
+    return [name for name in method_names if name in present]
+
+
 def method_names_for_experiment(results, required_methods, experiment_name):
     if required_methods and experiment_name in required_methods:
         method_names = required_methods[experiment_name]
     else:
-        method_names = sorted({result['method_name'] for result in results})
+        method_names = available_methods(results, CORE_METHODS)
 
     if not method_names:
         raise ValueError(f'No method names available for {experiment_name}')
@@ -336,6 +347,20 @@ def build_scores(results, required_methods):
             'lpips': entry['lpips'],
             'param_count': entry['param_count'],
         }
+
+    for experiment_name, method_group in SECONDARY_METHOD_GROUPS.items():
+        if required_methods and experiment_name in required_methods:
+            methods = required_methods[experiment_name]
+        else:
+            methods = available_methods(results, method_group)
+            if len(methods) != len(method_group):
+                continue
+
+        shared_ids = shared_image_ids(results, methods, experiment_name)
+        experiment_results = aggregate_methods(results, methods, shared_ids)
+        scores['experiments'][experiment_name] = {'results': {}}
+        for method_name, entry in experiment_results.items():
+            scores['experiments'][experiment_name]['results'][method_name] = entry
 
     return scores
 
