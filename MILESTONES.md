@@ -106,3 +106,9 @@
 - The corrected beta-0.9 aggregate now covers 22 real Kodak images: ReLU MLP + Muon reaches PSNR 29.49 and LPIPS 0.3097 versus ReLU MLP + Adam at PSNR 22.75 and LPIPS 0.6573 with the same 272,703 parameters.
 - `python3 validate.py --compare` passed on the compute node after the 22-image artifact-backed scoring update.
 - Reduced the next shard size to two incomplete images so the next job can finish the full 24-image Kodak Table 1 subset with `kodim23` and `kodim24`.
+
+### [2026-05-22 16:36] - core_claim_plus
+- Job `105a6a82-9d5` completed successfully and finished the corrected beta-0.9 Kodak core comparison on all 24 real Kodak images.
+- The final full-Kodak aggregate is ReLU MLP + Muon PSNR 29.55 and LPIPS 0.3048 versus ReLU MLP + Adam PSNR 22.78 and LPIPS 0.6517 at the same 272,703-parameter budget.
+- ReLU FFN + Adam reaches PSNR 33.69 and LPIPS 0.1074 at 264,195 parameters, so the reproduced Muon ReLU MLP substantially closes the gap to the Fourier-feature baseline while preserving the optimizer-only parameter-count constraint.
+- `python3 validate.py --compare` passed on the compute node with method-agnostic artifact evaluation and import-separation checks.
