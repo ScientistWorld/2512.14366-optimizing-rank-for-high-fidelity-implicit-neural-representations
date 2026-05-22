@@ -1,5 +1,5 @@
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run evaluate_train.sh and evaluate_test.sh against checkpoints/core_fullbatch_beta09 to populate scores_train/test with LPIPS and derived anti-shortcut metrics."
+notes: "Odd/even Kodak split over checkpoints/core_fullbatch_beta09; 33 train metric values, 33 test metric values; train/test PSNR gaps are small (ffn -0.60 dB, mlp_adam +0.61 dB, mlp_muon -0.65 dB) with matching method sets and no nulls."
