@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Continuation audit restored core_claim_plus. Submit the next full-Kodak shard: skip completed kodim01-kodim12, train kodim13-kodim18 for the three core methods, refresh artifact-backed scores after each image, and validate with python3 validate.py --compare."
+notes: "Resume the corrected beta-0.9 full-Kodak sweep with the fixed completion contract. Skip complete methods, rerun incomplete kodim09 Adam and kodim18 methods, train up to two incomplete images total, refresh artifact-backed scores after each completed image, and validate with python3 validate.py --compare."

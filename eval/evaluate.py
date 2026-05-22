@@ -41,6 +41,22 @@ def resolve_path(path):
     return os.path.join(WORKSPACE, path)
 
 
+def expected_final_checkpoint(record, record_path):
+    final_checkpoint = record.get('final_checkpoint')
+    if final_checkpoint:
+        return resolve_path(final_checkpoint)
+
+    method_name = record.get('method_name')
+    if not method_name:
+        return None
+    return os.path.join(os.path.dirname(record_path), f'{method_name}_final.pt')
+
+
+def is_complete_record(record, record_path):
+    final_checkpoint = expected_final_checkpoint(record, record_path)
+    return bool(final_checkpoint and os.path.exists(final_checkpoint))
+
+
 def load_image(path):
     img = Image.open(path).convert('RGB')
     arr = np.array(img).astype(np.float32) / 255.0
@@ -103,6 +119,10 @@ class LPIPSMetric:
 def evaluate_record(record_path, lpips_metric):
     with open(record_path) as f:
         record = json.load(f)
+
+    if not is_complete_record(record, record_path):
+        print(f"Skipping incomplete record without final checkpoint: {record_path}")
+        return None
 
     target_path = resolve_path(record['target_image'])
     pred_path = resolve_path(record['prediction_image'])
@@ -246,11 +266,19 @@ def main():
     results = []
     for record_path in record_files:
         result = evaluate_record(record_path, lpips_metric)
+        if result is None:
+            continue
         results.append(result)
         lpips_text = f", LPIPS={result.get('lpips', float('nan')):.4f}" if 'lpips' in result else ""
         print(
             f"{result['method_name']} on {os.path.basename(result['target_image'])}: "
             f"PSNR={result['psnr']:.2f}, SSIM={result['ssim']:.4f}{lpips_text}"
+        )
+
+    if not results:
+        raise SystemExit(
+            f"No complete records found in {args.checkpoint_dir}. "
+            "Records are evaluable only after the matching *_final.pt exists."
         )
 
     scores = build_scores(results)

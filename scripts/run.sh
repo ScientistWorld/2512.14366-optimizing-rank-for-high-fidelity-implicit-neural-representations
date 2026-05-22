@@ -10,7 +10,7 @@ cd /home/user
 CORE_ROOT="checkpoints/core_fullbatch_beta09"
 DEFAULT_IMAGE_IDS="kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 kodim07 kodim08 kodim09 kodim10 kodim11 kodim12 kodim13 kodim14 kodim15 kodim16 kodim17 kodim18 kodim19 kodim20 kodim21 kodim22 kodim23 kodim24"
 IMAGE_IDS="${IMAGE_IDS:-$DEFAULT_IMAGE_IDS}"
-MAX_IMAGES_PER_RUN="${MAX_IMAGES_PER_RUN:-6}"
+MAX_IMAGES_PER_RUN="${MAX_IMAGES_PER_RUN:-2}"
 mkdir -p "$CORE_ROOT"
 
 echo "=== Verifying Muon parameter split ==="
@@ -48,10 +48,14 @@ train_if_missing() {
     local arch="$2"
     local optimizer="$3"
     local record="$CORE_ROOT/$image_id/${arch}_${optimizer}_record.json"
+    local final_checkpoint="$CORE_ROOT/$image_id/${arch}_${optimizer}_final.pt"
 
-    if [ -f "$record" ]; then
-        echo "=== Skipping $arch + $optimizer on $image_id; record already exists ==="
+    if [ -f "$record" ] && [ -f "$final_checkpoint" ]; then
+        echo "=== Skipping $arch + $optimizer on $image_id; completed record and final checkpoint already exist ==="
         return
+    fi
+    if [ -f "$record" ] && [ ! -f "$final_checkpoint" ]; then
+        echo "=== Re-running $arch + $optimizer on $image_id; previous record was incomplete ==="
     fi
 
     mkdir -p "$CORE_ROOT/$image_id"
@@ -113,6 +117,9 @@ image_complete() {
     local method_name
     for method_name in relu_mlp_adam relu_mlp_muon relu_ffn_adam; do
         if [ ! -f "$CORE_ROOT/$image_id/${method_name}_record.json" ]; then
+            return 1
+        fi
+        if [ ! -f "$CORE_ROOT/$image_id/${method_name}_final.pt" ]; then
             return 1
         fi
     done

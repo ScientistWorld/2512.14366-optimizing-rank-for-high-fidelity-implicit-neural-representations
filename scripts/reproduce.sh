@@ -18,7 +18,7 @@ echo "=== End-to-End INR Reproduction ==="
 # runner processes at most MAX_IMAGES_PER_RUN pending Kodak images per call, so
 # loop until every requested image is complete.
 IMAGE_IDS="${IMAGE_IDS:-kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 kodim07 kodim08 kodim09 kodim10 kodim11 kodim12 kodim13 kodim14 kodim15 kodim16 kodim17 kodim18 kodim19 kodim20 kodim21 kodim22 kodim23 kodim24}"
-MAX_IMAGES_PER_RUN="${MAX_IMAGES_PER_RUN:-6}"
+MAX_IMAGES_PER_RUN="${MAX_IMAGES_PER_RUN:-2}"
 
 while true; do
   IMAGE_IDS="$IMAGE_IDS" MAX_IMAGES_PER_RUN="$MAX_IMAGES_PER_RUN" bash scripts/run.sh
@@ -33,6 +33,8 @@ methods = ('relu_mlp_adam', 'relu_mlp_muon', 'relu_ffn_adam')
 for image_id in image_ids:
     for method in methods:
         if not os.path.exists(f'{root}/{image_id}/{method}_record.json'):
+            raise SystemExit(1)
+        if not os.path.exists(f'{root}/{image_id}/{method}_final.pt'):
             raise SystemExit(1)
 raise SystemExit(0)
 PY

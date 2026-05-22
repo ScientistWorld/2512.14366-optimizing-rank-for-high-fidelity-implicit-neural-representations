@@ -206,6 +206,7 @@ def write_eval_record(path, args, method_name, image_path, prediction_path,
     """Write the method-agnostic artifact consumed by eval/evaluate.py."""
     record = {
         'format_version': 1,
+        'completed': False,
         'experiment': 'image_overfitting_kodak',
         'method_name': method_name,
         'architecture': args.arch,
@@ -222,6 +223,18 @@ def write_eval_record(path, args, method_name, image_path, prediction_path,
         'training_args': vars(args),
     }
     with open(path, 'w') as f:
+        json.dump(record, f, indent=2)
+
+
+def mark_eval_record_completed(record_path, final_checkpoint_path, elapsed_sec):
+    """Mark the best-checkpoint record as a complete training artifact."""
+    with open(record_path) as f:
+        record = json.load(f)
+    record['completed'] = True
+    record['final_checkpoint'] = workspace_relative(final_checkpoint_path)
+    record['completed_epochs'] = int(record['training_args']['epochs'])
+    record['elapsed_sec'] = float(elapsed_sec)
+    with open(record_path, 'w') as f:
         json.dump(record, f, indent=2)
 
 
@@ -332,6 +345,8 @@ def main():
         'metrics': best_metrics,
         'args': vars(args),
     }, final_path)
+    record_path = os.path.join(args.output_dir, f'{args.arch}_{args.optimizer}_record.json')
+    mark_eval_record_completed(record_path, final_path, elapsed)
 
     print(f"\nResults saved to {args.output_dir}")
     return best_metrics

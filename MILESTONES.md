@@ -88,3 +88,9 @@
 - Continuation audit found the implementation real and method-specific: Muon orthogonalizes hidden weight updates with Newton-Schulz iterations while Adam handles auxiliary parameters.
 - Confirmed the evaluator is independent from `method/`, consumes saved prediction records, and `scripts/evaluate.sh`/`python3 validate.py --compare` pass on the current artifacts.
 - Extended the default reproducible Kodak target to all 24 images; the next submitted shard processes the first six incomplete images while preserving the completed twelve-image result.
+
+### [2026-05-22 15:07] - core_claim_plus
+- Job `57a728de-b07` was killed by the one-hour scheduler timeout, but it completed new artifact-backed runs through `kodim17`.
+- The stricter completion audit found one older partial `kodim09` Adam record, so the current complete-artifact aggregate covers 16 images and still supports `core_claim_plus`: ReLU MLP + Muon reaches PSNR 29.46 and LPIPS 0.3119 versus ReLU MLP + Adam at PSNR 22.75 and LPIPS 0.6706 with the same 272,703 parameters.
+- Fixed the resumability contract so partial best-checkpoint records from interrupted jobs are not counted complete unless the matching final checkpoint exists.
+- Reduced the default shard size to two incomplete images and prepared the next job to repair incomplete `kodim09`/`kodim18` methods and advance the full-Kodak sweep.
