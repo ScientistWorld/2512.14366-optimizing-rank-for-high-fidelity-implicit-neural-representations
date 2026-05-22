@@ -83,3 +83,8 @@
 - `python3 validate.py --compare` passed with method-agnostic artifact evaluation and import-separation checks.
 - The twelve-image aggregate restores `core_claim_plus`: ReLU MLP + Muon reached PSNR 30.05, SSIM 0.8388, LPIPS 0.2884 at 272,703 parameters, versus ReLU MLP + Adam at PSNR 22.57, SSIM 0.5378, LPIPS 0.6634 at the same parameter count.
 - Prepared the next shard to extend the same corrected run to `kodim18`.
+
+### [2026-05-22 14:13] - core_claim_plus
+- Continuation audit found the implementation real and method-specific: Muon orthogonalizes hidden weight updates with Newton-Schulz iterations while Adam handles auxiliary parameters.
+- Confirmed the evaluator is independent from `method/`, consumes saved prediction records, and `scripts/evaluate.sh`/`python3 validate.py --compare` pass on the current artifacts.
+- Extended the default reproducible Kodak target to all 24 images; the next submitted shard processes the first six incomplete images while preserving the completed twelve-image result.

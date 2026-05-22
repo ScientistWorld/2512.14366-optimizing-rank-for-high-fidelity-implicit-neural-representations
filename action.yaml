@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Extend the corrected beta-0.9 Kodak run from the verified twelve-image subset through kodim18, refreshing artifact-backed scores after each image and validating with python3 validate.py --compare."
+notes: "Continuation audit restored core_claim_plus. Submit the next full-Kodak shard: skip completed kodim01-kodim12, train kodim13-kodim18 for the three core methods, refresh artifact-backed scores after each image, and validate with python3 validate.py --compare."

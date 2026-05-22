@@ -2,7 +2,7 @@
 
 ## Current Status
 
-Current milestone is `core_claim_plus`. The corrected beta-0.9 run now has complete artifact-backed results for real Kodak `kodim01` through `kodim12`, and `python3 validate.py --compare` passes with the method-agnostic evaluator.
+Current milestone is `core_claim_plus` after continuation audit. The corrected beta-0.9 run has complete artifact-backed results for real Kodak `kodim01` through `kodim12`, and `python3 validate.py --compare` passes with the method-agnostic evaluator. The next shard extends the same run toward the full 24-image Kodak protocol.
 
 ## What Works
 
@@ -62,9 +62,9 @@ This restores `core_claim_plus`: the paper's actual Muon update rule substantial
 
 ## Next Submitted Job
 
-The next job resumes `checkpoints/core_fullbatch_beta09`, skips completed images `kodim01` through `kodim12`, trains the same three methods on `kodim13` through `kodim18`, refreshes `scoring/scores.json` after each completed image, and reruns `python3 validate.py --compare` once the shard is done.
+The next job resumes `checkpoints/core_fullbatch_beta09`, skips completed images `kodim01` through `kodim12`, trains the same three methods on the first six incomplete Kodak images (`kodim13` through `kodim18`), refreshes `scoring/scores.json` after each completed image, and reruns `python3 validate.py --compare` once the shard is done. `scripts/reproduce.sh` now targets all 24 Kodak images and loops over shards until the full image set is complete.
 
 ## What Remains
 
-- Continue from `kodim12` to `kodim18` and optionally the full 24-image Kodak benchmark from Table 1.
+- Continue from `kodim12` through all 24 Kodak images from Table 1.
 - Optionally add audio overfitting as a secondary modality.

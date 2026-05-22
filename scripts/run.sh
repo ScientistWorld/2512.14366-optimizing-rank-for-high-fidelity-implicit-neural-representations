@@ -8,7 +8,7 @@ set -e
 cd /home/user
 
 CORE_ROOT="checkpoints/core_fullbatch_beta09"
-DEFAULT_IMAGE_IDS="kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 kodim07 kodim08 kodim09 kodim10 kodim11 kodim12 kodim13 kodim14 kodim15 kodim16 kodim17 kodim18"
+DEFAULT_IMAGE_IDS="kodim01 kodim02 kodim03 kodim04 kodim05 kodim06 kodim07 kodim08 kodim09 kodim10 kodim11 kodim12 kodim13 kodim14 kodim15 kodim16 kodim17 kodim18 kodim19 kodim20 kodim21 kodim22 kodim23 kodim24"
 IMAGE_IDS="${IMAGE_IDS:-$DEFAULT_IMAGE_IDS}"
 MAX_IMAGES_PER_RUN="${MAX_IMAGES_PER_RUN:-6}"
 mkdir -p "$CORE_ROOT"
