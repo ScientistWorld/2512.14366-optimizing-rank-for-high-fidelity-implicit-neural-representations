@@ -66,6 +66,13 @@ This restores `core_claim_plus`: the paper's actual Muon update rule substantial
 
 Job `105a6a82-9d5` completed successfully. It completed all three methods on `kodim23` and `kodim24`, refreshed `scoring/scores.json`, and passed `python3 validate.py --compare` on the compute node. A duplicate final-shard job directory, `212c0d0a-74d`, shows the same completed 24-image aggregate and validation pass.
 
+## Final Packaging Audit
+
+- `scripts/run.sh` is again the canonical resumable shard runner: it trains missing `relu_mlp_adam`, `relu_mlp_muon`, and `relu_ffn_adam` records for bounded Kodak shards, then refreshes `scores.json`, `scores_train.json`, and `scores_test.json`.
+- `scripts/reproduce.sh` delegates to `scripts/run.sh` until all requested Kodak images have complete records and final checkpoints.
+- Generated `jobs/` scheduler artifacts were removed from git tracking; `jobs/` remains ignored.
+- Local `bash -n` checks and `python3 validate.py --compare` pass after this cleanup.
+
 ## Fixes Made After Job `c92b47d5-3f5`
 
 - `eval/evaluate.py` now aggregates experiment metrics only over the shared completed image set across methods, so interrupted sweeps cannot inflate or deflate one method by averaging over a different subset.

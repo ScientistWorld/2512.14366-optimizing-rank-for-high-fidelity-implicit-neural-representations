@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Packager audit complete: download.sh has executable public fetches for Kodak and AlexNet, URLs resolve, and runtime code has no shared/ paths."
+notes: "Final package audit complete: full-Kodak core_claim_plus scores validate, run.sh is a resumable shard trainer again, and generated jobs/ artifacts are untracked."

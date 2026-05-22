@@ -112,3 +112,9 @@
 - The final full-Kodak aggregate is ReLU MLP + Muon PSNR 29.55 and LPIPS 0.3048 versus ReLU MLP + Adam PSNR 22.78 and LPIPS 0.6517 at the same 272,703-parameter budget.
 - ReLU FFN + Adam reaches PSNR 33.69 and LPIPS 0.1074 at 264,195 parameters, so the reproduced Muon ReLU MLP substantially closes the gap to the Fourier-feature baseline while preserving the optimizer-only parameter-count constraint.
 - `python3 validate.py --compare` passed on the compute node with method-agnostic artifact evaluation and import-separation checks.
+
+### [2026-05-22 16:57] - core_claim_plus
+- Audited the final package and restored `scripts/run.sh` as the canonical resumable shard runner so fresh reproductions train missing Kodak artifacts before scoring.
+- Updated `scoring/EXPERIMENTS.md` to match the completed all-24-image Kodak artifact set.
+- Removed generated `jobs/` scheduler artifacts from git tracking while keeping them ignored.
+- Local `bash -n` checks and `python3 validate.py --compare` pass after packaging cleanup.
