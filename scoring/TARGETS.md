@@ -2,18 +2,22 @@
 
 ## image_overfitting_kodak
 
-Train each INR independently on Kodak images and evaluate the reconstruction of the same image. The paper reports Table 1 as a 24-image mean; this reproduction currently targets the same protocol and can aggregate any subset of Kodak records emitted under `checkpoints/`.
+Fit the provided Kodak images independently and evaluate the reconstruction of each target image from saved artifacts.
 
-- **Primary metric:** PSNR in dB, higher is better
-- **Secondary metric:** SSIM, higher is better
-- **Perceptual metric:** LPIPS, lower is better
-- **Constraint metric:** `param_count`, lower is better and used to verify that optimizer changes do not add model capacity
+- **Primary metric:** PSNR in dB, higher is better.
+- **Secondary metric:** SSIM, higher is better.
+- **Perceptual metric:** LPIPS, lower is better.
+- **Constraint metric:** `param_count`, lower is better when quality is comparable.
+
+This target rewards methods that improve fidelity across the full image suite, not a single selected image.
 
 ## image_overfitting_core_claim
 
-The core claim is that changing the optimizer to Muon lets a vanilla ReLU MLP approach the quality of a ReLU Fourier Feature Network trained with Adam, while keeping the ReLU MLP architecture and parameter count unchanged.
+Evaluate the central capacity-controlled claim: stronger reconstruction quality should be achieved without hiding the gain in a larger model.
 
-- **Primary metric:** PSNR in dB, higher is better
-- **Perceptual metric:** LPIPS, lower is better
-- **Constraint metric:** `param_count`, lower is better
-- **Key comparison:** `relu_mlp_muon` should substantially improve over `relu_mlp_adam` and approach `relu_ffn_adam`
+- **Primary metric:** PSNR in dB, higher is better.
+- **Perceptual metric:** LPIPS, lower is better.
+- **Constraint metric:** `param_count`, lower is better.
+- **Key comparison:** methods should improve reconstruction metrics while keeping parameter count comparable to the reproduced baseline group.
+
+Future agents should optimize these targets by producing better artifact records under the same data, metric, and capacity-reporting rules.

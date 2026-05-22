@@ -71,6 +71,7 @@ shared/
 .env
 .envrc
 .claude/
+.claude.json
 .codex/
 
 # Agent-generated scaffolding files
@@ -189,6 +190,8 @@ environment/overlay.img
 jobs/
 tmp/
 protocol.md
+paper.pdf
+.wget-hsts
 *.egg-info
 core.[0-9]*
 

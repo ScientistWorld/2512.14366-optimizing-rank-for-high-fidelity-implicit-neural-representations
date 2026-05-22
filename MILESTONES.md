@@ -118,3 +118,8 @@
 - Updated `scoring/EXPERIMENTS.md` to match the completed all-24-image Kodak artifact set.
 - Removed generated `jobs/` scheduler artifacts from git tracking while keeping them ignored.
 - Local `bash -n` checks and `python3 validate.py --compare` pass after packaging cleanup.
+
+### [2026-05-22 16:59] - core_claim_plus
+- Final verifier audit confirmed the full-Kodak artifact-backed scores still validate at `core_claim_plus`.
+- Rewrote from-scratch-facing problem, evaluation, experiment, target, constraint, and direction docs to remove method-specific leakage while preserving the benchmark rules.
+- Cleaned tracked root/generated artifacts from the repository index and kept them ignored for future runs.

@@ -1,23 +1,27 @@
 # Problem Definition
 
-## Research Question
+## Task
 
-How can coordinate-based Implicit Neural Representations (INRs) fit natural signals with high fidelity while keeping model size, architecture family, data, and training protocol fixed? The primary benchmark asks whether a vanilla ReLU MLP can close the reconstruction-quality gap to stronger encoded INR baselines without increasing its parameter count.
+Fit coordinate-based neural representations to natural signals. Given a target signal and normalized coordinates, a method must learn a continuous function that maps each coordinate to the corresponding signal value and then emit reconstruction artifacts that can be scored by the shared evaluator.
+
+The primary reproduced benchmark is single-image overfitting on the 24-image Kodak suite. Each image is treated as an independent fitting problem: the model sees only the target image it is fitting and is evaluated by reconstructing that same image.
 
 ## Why It Matters
 
-Implicit Neural Representations (INRs) parameterize signals as continuous functions, enabling modeling of images, audio, 3D shapes, medical scans, and neural radiance fields. The ability to represent fine details determines quality for applications like image compression, medical imaging, and novel view synthesis. A useful solution should improve reconstruction quality without relying on extra model capacity or a different dataset.
+Coordinate-based neural representations are used to model images, audio, geometry, medical scans, and view-synthesis scenes as continuous functions. Their practical value depends on whether they can preserve fine detail under fixed data and model-capacity budgets. A useful improvement should raise reconstruction fidelity without relying on extra target data, pretrained reconstruction shortcuts, or hidden increases in parameter count.
 
 ## Success Criteria
 
-A successful solution should:
-- Enable ReLU MLPs to reconstruct high-detail signals with quality comparable to Fourier Feature Network baselines
-- Maintain or improve performance across multiple signal modalities (images, audio, SDFs)
-- Work across different architectures (not just ReLU MLPs)
-- Show measurable improvements in reconstruction quality (PSNR, SSIM, perceptual metrics like LPIPS)
+A successful method should:
+- Improve reconstruction fidelity on the provided signals.
+- Preserve perceptual and structural detail, not just average pixel accuracy.
+- Report model size so quality gains can be interpreted against capacity.
+- Generalize across multiple target images rather than succeeding on one cherry-picked example.
+- Produce reusable prediction artifacts that can be scored by `scripts/evaluate.sh`.
 
 ## Key Challenges
 
-1. **High-frequency detail**: Fine textures and sharp transitions are difficult for coordinate networks to reconstruct accurately
-2. **Fixed capacity**: Improvements should not come from increasing parameter count or adding new input information
-3. **General applicability**: Solutions should work across different INR architectures and signal types
+1. **High-frequency detail**: Fine textures, edges, and sharp transitions are difficult to reconstruct accurately.
+2. **Capacity control**: Improvements should not come only from using more parameters.
+3. **Perceptual quality**: Numerically small pixel errors can still produce visible artifacts.
+4. **Robust aggregation**: Scores should be computed over a common completed image set across methods.
