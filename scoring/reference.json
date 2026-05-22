@@ -5,10 +5,12 @@
       "weight": 0.7,
       "primary_metric": "psnr",
       "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0},
-        "ssim": {"higher_is_better": true, "coefficient": 0.5},
-        "lpips": {"higher_is_better": false, "coefficient": -1.0},
-        "param_count": {"higher_is_better": false, "coefficient": -0.1}
+        "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Pixel reconstruction fidelity in dB on the evaluated Kodak slice."},
+        "ssim": {"higher_is_better": true, "coefficient": 0.4, "description": "Structural similarity, included to penalize reconstructions that win PSNR while losing local structure."},
+        "edge_psnr": {"higher_is_better": true, "coefficient": 0.5, "description": "Sobel-edge reconstruction fidelity in dB, included to catch overly smooth reconstructions."},
+        "color_mae": {"higher_is_better": false, "coefficient": -0.3, "description": "Mean absolute RGB error, included to catch color-shifted reconstructions."},
+        "lpips": {"higher_is_better": false, "coefficient": -0.8, "description": "Perceptual reconstruction distance, lower is better."},
+        "param_count": {"higher_is_better": false, "coefficient": -0.1, "description": "Model parameter count, used as the capacity constraint for optimizer comparisons."}
       },
       "results": {
         "relu_mlp_adam": {"type": "baseline", "psnr": 22.83, "ssim": 0.546, "lpips": 0.653, "param_count": 272703},
@@ -32,9 +34,11 @@
       "weight": 0.3,
       "primary_metric": "psnr",
       "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0},
-        "lpips": {"higher_is_better": false, "coefficient": -1.0},
-        "param_count": {"higher_is_better": false, "coefficient": -0.1}
+        "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Pixel reconstruction fidelity in dB for the core optimizer-versus-architecture comparison."},
+        "edge_psnr": {"higher_is_better": true, "coefficient": 0.5, "description": "Sobel-edge reconstruction fidelity in dB for the same core comparison."},
+        "color_mae": {"higher_is_better": false, "coefficient": -0.3, "description": "Mean absolute RGB error for the same core comparison."},
+        "lpips": {"higher_is_better": false, "coefficient": -0.8, "description": "Perceptual reconstruction distance for the same core comparison."},
+        "param_count": {"higher_is_better": false, "coefficient": -0.1, "description": "Model parameter count, preserving the claim that gains should not come from added capacity."}
       },
       "results": {
         "relu_mlp_adam": {"type": "baseline", "psnr": 22.83, "lpips": 0.653, "param_count": 272703},

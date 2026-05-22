@@ -80,6 +80,44 @@ def psnr(pred, target):
     return 20.0 * math.log10(1.0 / math.sqrt(mse))
 
 
+def color_mae(pred, target):
+    return torch.mean(torch.abs(pred - target), dim=(1, 2)).mean().item()
+
+
+def edge_psnr(pred, target):
+    kernel_x = torch.tensor(
+        [[1, 0, -1], [2, 0, -2], [1, 0, -1]],
+        dtype=pred.dtype,
+    ).view(1, 1, 3, 3)
+    kernel_y = torch.tensor(
+        [[1, 2, 1], [0, 0, 0], [-1, -2, -1]],
+        dtype=pred.dtype,
+    ).view(1, 1, 3, 3)
+    channels = pred.shape[0]
+    kernel_x = kernel_x.repeat(channels, 1, 1, 1)
+    kernel_y = kernel_y.repeat(channels, 1, 1, 1)
+    pred_batch = pred.unsqueeze(0)
+    target_batch = target.unsqueeze(0)
+    pred_edges = torch.cat(
+        [
+            F.conv2d(pred_batch, kernel_x, padding=1, groups=channels),
+            F.conv2d(pred_batch, kernel_y, padding=1, groups=channels),
+        ],
+        dim=1,
+    )
+    target_edges = torch.cat(
+        [
+            F.conv2d(target_batch, kernel_x, padding=1, groups=channels),
+            F.conv2d(target_batch, kernel_y, padding=1, groups=channels),
+        ],
+        dim=1,
+    )
+    mse = F.mse_loss(pred_edges, target_edges).item()
+    if mse <= 1e-12:
+        return float('inf')
+    return 20.0 * math.log10(4.0 / math.sqrt(mse))
+
+
 def ssim(pred, target, window_size=11):
     if pred.dim() == 3:
         pred = pred.unsqueeze(0)
@@ -151,6 +189,8 @@ def evaluate_record(record_path, lpips_metric):
     metrics = {
         'psnr': psnr(pred, target),
         'ssim': ssim(pred, target),
+        'edge_psnr': edge_psnr(pred, target),
+        'color_mae': color_mae(pred, target),
     }
     if lpips_metric is not None:
         metrics['lpips'] = lpips_metric(pred, target)
@@ -241,6 +281,8 @@ def aggregate_methods(results, method_names, image_ids):
             result = records[(method_name, image_id)]
             grouped[method_name]['psnr'].append(result['psnr'])
             grouped[method_name]['ssim'].append(result['ssim'])
+            grouped[method_name]['edge_psnr'].append(result['edge_psnr'])
+            grouped[method_name]['color_mae'].append(result['color_mae'])
             grouped[method_name]['lpips'].append(result.get('lpips'))
             grouped[method_name]['param_count'].append(result.get('num_params', 0))
 
@@ -249,6 +291,8 @@ def aggregate_methods(results, method_names, image_ids):
         aggregated[method_name] = {
             'psnr': round_or_none(mean(metrics['psnr']), 2),
             'ssim': round_or_none(mean(metrics['ssim']), 4),
+            'edge_psnr': round_or_none(mean(metrics['edge_psnr']), 2),
+            'color_mae': round_or_none(mean(metrics['color_mae']), 5),
             'lpips': round_or_none(mean(metrics['lpips']), 4),
             'param_count': int(round(mean(metrics['param_count']))),
         }
@@ -268,6 +312,7 @@ def method_names_for_experiment(results, required_methods, experiment_name):
 
 def build_scores(results, required_methods):
     scores = {
+        'slice': SLICE_NAME,
         'experiments': {
             'image_overfitting_kodak': {'results': {}},
             'image_overfitting_core_claim': {'results': {}},
@@ -286,6 +331,8 @@ def build_scores(results, required_methods):
     for method_name, entry in core_results.items():
         scores['experiments']['image_overfitting_core_claim']['results'][method_name] = {
             'psnr': entry['psnr'],
+            'edge_psnr': entry['edge_psnr'],
+            'color_mae': entry['color_mae'],
             'lpips': entry['lpips'],
             'param_count': entry['param_count'],
         }
