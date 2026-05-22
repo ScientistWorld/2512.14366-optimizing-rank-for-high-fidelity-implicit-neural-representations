@@ -94,3 +94,9 @@
 - The stricter completion audit found one older partial `kodim09` Adam record, so the current complete-artifact aggregate covers 16 images and still supports `core_claim_plus`: ReLU MLP + Muon reaches PSNR 29.46 and LPIPS 0.3119 versus ReLU MLP + Adam at PSNR 22.75 and LPIPS 0.6706 with the same 272,703 parameters.
 - Fixed the resumability contract so partial best-checkpoint records from interrupted jobs are not counted complete unless the matching final checkpoint exists.
 - Reduced the default shard size to two incomplete images and prepared the next job to repair incomplete `kodim09`/`kodim18` methods and advance the full-Kodak sweep.
+
+### [2026-05-22 15:23] - core_claim_plus
+- Job `c899715e-0c9` completed successfully and repaired all known partial artifacts: `kodim09` Adam now has a final checkpoint, and `kodim18` has all three core methods.
+- The corrected beta-0.9 aggregate now covers 18 real Kodak images: ReLU MLP + Muon reaches PSNR 29.57 and LPIPS 0.3090 versus ReLU MLP + Adam at PSNR 22.75 and LPIPS 0.6662 with the same 272,703 parameters.
+- `python3 validate.py --compare` passed on the compute node after artifact-backed scoring.
+- Increased the next shard size to four incomplete images, targeting `kodim19` through `kodim22` while staying below the earlier six-image timeout point.
