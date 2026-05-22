@@ -2,7 +2,7 @@
   "experiments": {
     "image_overfitting_kodak": {
       "description": "Image overfitting on the 24-image Kodak dataset at 768x512 resolution, corresponding to Table 1.",
-      "weight": 0.5,
+      "weight": 0.7,
       "primary_metric": "psnr",
       "metrics": {
         "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Pixel reconstruction fidelity in dB on the evaluated Kodak slice."},
@@ -44,23 +44,6 @@
         "relu_mlp_adam": {"type": "baseline", "psnr": 22.83, "lpips": 0.653, "param_count": 272703},
         "relu_mlp_muon": {"type": "proposed", "psnr": 30.04, "lpips": 0.290, "param_count": 272703},
         "relu_ffn_adam": {"type": "baseline", "psnr": 31.21, "lpips": 0.192, "param_count": 264195}
-      }
-    },
-    "image_overfitting_relu_ffn_muon": {
-      "description": "Secondary Table 1 architecture claim: Muon substantially improves the ReLU Fourier Feature Network under the same encoded-MLP parameter budget.",
-      "weight": 0.2,
-      "primary_metric": "psnr",
-      "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Pixel reconstruction fidelity in dB for the ReLU FFN optimizer comparison."},
-        "ssim": {"higher_is_better": true, "coefficient": 0.4, "description": "Structural similarity for the ReLU FFN comparison."},
-        "edge_psnr": {"higher_is_better": true, "coefficient": 0.5, "description": "Sobel-edge reconstruction fidelity for the same comparison."},
-        "color_mae": {"higher_is_better": false, "coefficient": -0.3, "description": "Mean absolute RGB error for the same comparison."},
-        "lpips": {"higher_is_better": false, "coefficient": -0.8, "description": "Perceptual reconstruction distance for the ReLU FFN comparison."},
-        "param_count": {"higher_is_better": false, "coefficient": -0.1, "description": "Model parameter count, preserving the same-architecture optimizer comparison."}
-      },
-      "results": {
-        "relu_ffn_adam": {"type": "baseline", "psnr": 31.21, "ssim": 0.846, "lpips": 0.192, "param_count": 264195},
-        "relu_ffn_muon": {"type": "proposed", "psnr": 40.34, "ssim": 0.966, "lpips": 0.019, "param_count": 264195}
       }
     }
   }

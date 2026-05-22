@@ -82,11 +82,11 @@ Job `105a6a82-9d5` completed successfully. It completed all three methods on `ko
 ## What Remains
 
 - Additional Table 1 architectures and other paper modalities (audio, SDF, CT, SISR, and NeRF) remain unreproduced.
-- The next submitted job starts a secondary Table 1 shard by training ReLU FFN + Muon on `kodim01` and `kodim02`, scored separately against the existing ReLU FFN + Adam artifacts.
 - The current gym intentionally focuses on the central image-overfitting claim: Muon improves a vanilla ReLU MLP while preserving the ReLU MLP parameter budget.
 
-## Current Submission Plan
+## Final Verification Notes
 
-- `scripts/run.sh` now delegates to `scripts/run_secondary_relu_ffn_muon.sh` for the next job only.
-- The secondary evaluator path writes `image_overfitting_relu_ffn_muon` when both ReLU FFN Adam and ReLU FFN Muon have complete artifacts on a shared image subset.
-- The completed `image_overfitting_kodak` and `image_overfitting_core_claim` aggregates continue to use the three core methods, preserving the full 24-image comparison.
+- Final verification restored `scripts/run.sh` as the canonical resumable core runner used by `scripts/reproduce.sh`.
+- The unreproduced secondary ReLU FFN + Muon job path was removed from the final package so `reference.json`, `scores.json`, and `EXPERIMENTS.md` describe the same completed gym surface.
+- `scoring/reference.json` now weights the two scored experiments at 0.7 and 0.3, so the primary full-Kodak reconstruction benchmark remains the dominant gym objective after renormalization.
+- `eval/`, `eval/train/`, and `eval/test/` now enumerate all compatible method artifact records instead of filtering to the reproduced paper method identifiers, preserving the evaluator contract for future scientist agents.

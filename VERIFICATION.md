@@ -2,28 +2,32 @@
 
 ## Initial Assessment
 
-The workspace entered final verification at `core_claim_plus` with completed full-Kodak artifact-backed scores. The claimed milestone was justified by the reproduced results: the capacity-controlled image-overfitting comparison covers all 24 Kodak images, `scripts/evaluate.sh` reads saved artifacts, and `python3 validate.py --compare` passed before this audit.
+The workspace entered final verification at `core_claim_plus`. The reproduced scores justify that milestone: the artifact-backed full-Kodak core comparison covers all 24 images, preserves the parameter-count constraint, and shows the paper's optimizer-level method substantially improving the ReLU MLP over Adam while closing part of the gap to the Fourier-feature baseline.
+
+The method-agnostic documentation from the previous verifier was in good shape, and `python3 validate.py --compare` passed at the start of this audit.
 
 ## Issues Found
 
-- Minor: strict method-agnostic documentation leaked method and architecture details that would compromise from-scratch mode.
-- Minor: high-level scoring guidance over-specified the reproduced method instead of describing the allowed problem space and fixed constraints.
-- Minor: several generated or local root artifacts were tracked or staged for deletion, which made the repository less clean as a reusable gym.
+- Critical: `scripts/run.sh` had been repointed to a secondary, unreproduced expansion job. Because `scripts/reproduce.sh` delegates to `scripts/run.sh`, a fresh end-to-end reproduction would not rebuild the completed scored core artifacts.
+- Critical: the evaluator still filtered scored methods to reproduced paper method identifiers plus an unfinished secondary special case. A future scientist emitting a new compatible method name could be ignored by `scripts/evaluate.sh`.
+- Minor: `scoring/reference.json` contained an unreproduced secondary experiment absent from `scores.json` and `EXPERIMENTS.md`, changing the effective weight ratio for the completed gym surface.
 
-No critical scoring, evaluation-independence, download, or result-fabrication issues were found.
+No fabrication, method/eval import leak, `shared/` portability bug, wall-clock metric, or broken download URL was found.
 
 ## Fixes Applied
 
-- Rewrote `briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md` to describe only the task, artifact contract, metrics, and experiment intent.
-- Rewrote `scoring/TARGETS.md`, `scoring/CONSTRAINTS.md`, and `scoring/DIRECTION.md` so future scientists see clear benchmark rules without being handed the paper's implementation details.
-- Added ignores for local root artifacts and removed generated/root-only files from version control tracking.
-- Re-ran shell syntax checks and `python3 validate.py --compare` after the documentation and repository cleanup.
+- Restored `scripts/run.sh` as the canonical resumable Kodak core runner used by `scripts/reproduce.sh`.
+- Removed the unfinished secondary shard script and removed the unreproduced secondary experiment from `scoring/reference.json`.
+- Restored completed-experiment weights to `image_overfitting_kodak = 0.7` and `image_overfitting_core_claim = 0.3`.
+- Updated `eval/evaluate.py`, `eval/train/evaluate.py`, and `eval/test/evaluate.py` so they enumerate all compatible method artifacts for the scored experiments instead of filtering to fixed reproduced method names.
+- Verified download URLs with `curl -I -L --max-time 15`: Kodak `kodim01`, Kodak `kodim24`, and the AlexNet LPIPS weight URL all returned HTTP 200.
+- Re-ran `bash -n`, `python3 -m py_compile`, and `python3 validate.py --compare`.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym. Improve-mode agents have the reproduced method, full Kodak artifacts, and validated scores. From-scratch agents can use the cleaned problem, data, evaluation, scoring, and constraint documents without solution leakage. The main limitation is scope: the package reproduces the paper's central image-overfitting claim on Kodak, while the paper's additional modalities remain reference context rather than completed gym targets.
+The workspace is ready to serve as a research gym. Improve-mode agents can build on the reproduced method and full-Kodak artifacts. From-scratch agents can use the method-agnostic problem, data, evaluator, and scoring documents without solution leakage, and their compatible method artifacts will now be scored.
 
 - Milestone: core_claim_plus
 - Ready for gym use: yes
 - Confidence: high
-- Key limitation: image-overfitting core claim only; secondary audio, geometry, CT, SISR, and NeRF results are not reproduced.
+- Key limitation: image-overfitting core claim only; audio, geometry, CT, SISR, and NeRF results remain unreproduced reference context.

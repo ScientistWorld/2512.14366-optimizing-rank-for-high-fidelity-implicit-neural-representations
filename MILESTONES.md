@@ -128,3 +128,9 @@
 - Audited the completed package and confirmed `python3 validate.py --compare` still passes with the full-Kodak core comparison.
 - Added a separate secondary scoring path for the ReLU FFN Adam-vs-Muon Table 1 claim so partial secondary sweeps cannot shrink the completed 24-image core aggregate.
 - Prepared the next GPU shard to train ReLU FFN + Muon on `kodim01` and `kodim02`; no higher milestone is claimed until those artifacts finish and validate.
+
+### [2026-05-22 17:08] - core_claim_plus
+- Final verification found the secondary shard had been left wired into `scripts/run.sh`, which would have broken fresh end-to-end reproduction.
+- Restored `scripts/run.sh` as the canonical core Kodak shard runner and removed the unreproduced secondary scoring path from the final package.
+- Updated the evaluator to score every compatible method artifact rather than filtering to reproduced paper method identifiers.
+- Kept the milestone at `core_claim_plus` because the full 24-image artifact-backed core comparison still validates and supports the central claim.

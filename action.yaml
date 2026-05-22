@@ -1,5 +1,5 @@
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run a bounded secondary Table 1 shard: train ReLU FFN + Muon on kodim01/kodim02, then evaluate against existing ReLU FFN + Adam artifacts without disturbing the full-Kodak core_claim_plus aggregate."
+notes: "Final verification passed after restoring the core reproduction runner and making evaluation enumerate compatible method artifacts."
