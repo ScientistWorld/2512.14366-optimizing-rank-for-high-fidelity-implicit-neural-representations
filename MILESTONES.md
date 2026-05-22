@@ -100,3 +100,9 @@
 - The corrected beta-0.9 aggregate now covers 18 real Kodak images: ReLU MLP + Muon reaches PSNR 29.57 and LPIPS 0.3090 versus ReLU MLP + Adam at PSNR 22.75 and LPIPS 0.6662 with the same 272,703 parameters.
 - `python3 validate.py --compare` passed on the compute node after artifact-backed scoring.
 - Increased the next shard size to four incomplete images, targeting `kodim19` through `kodim22` while staying below the earlier six-image timeout point.
+
+### [2026-05-22 16:05] - core_claim_plus
+- Job `f7159dfb-be9` completed successfully and added complete final-checkpoint-backed records for `kodim19` through `kodim22`.
+- The corrected beta-0.9 aggregate now covers 22 real Kodak images: ReLU MLP + Muon reaches PSNR 29.49 and LPIPS 0.3097 versus ReLU MLP + Adam at PSNR 22.75 and LPIPS 0.6573 with the same 272,703 parameters.
+- `python3 validate.py --compare` passed on the compute node after the 22-image artifact-backed scoring update.
+- Reduced the next shard size to two incomplete images so the next job can finish the full 24-image Kodak Table 1 subset with `kodim23` and `kodim24`.

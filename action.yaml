@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Continue the corrected beta-0.9 full-Kodak sweep. Skip complete kodim01-kodim18 artifacts, train the three core methods on up to four incomplete images (target kodim19-kodim22), refresh artifact-backed scores after each completed image, and validate with python3 validate.py --compare."
+notes: "Finish the corrected beta-0.9 full-Kodak sweep. Skip complete kodim01-kodim22 artifacts, train the three core methods on the final two images (kodim23-kodim24), refresh artifact-backed scores after each completed image, and validate with python3 validate.py --compare."

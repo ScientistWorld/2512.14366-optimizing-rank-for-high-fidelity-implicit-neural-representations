@@ -2,7 +2,7 @@
 
 ## Current Status
 
-Current milestone is `core_claim_plus` after continuation audit. The corrected beta-0.9 run has complete artifact-backed results for 18 real Kodak images (`kodim01` through `kodim18`), and `python3 validate.py --compare` passed on the compute node after the latest shard. The next shard resumes at `kodim19` and uses a four-image shard size, which is below the observed timeout point while making better use of the one-hour job window.
+Current milestone is `core_claim_plus` after continuation audit. The corrected beta-0.9 run has complete artifact-backed results for 22 real Kodak images (`kodim01` through `kodim22`), and `python3 validate.py --compare` passed on the compute node after the latest shard. The next shard resumes at `kodim23` and uses a two-image shard size to finish the full 24-image Kodak sweep within the one-hour job window.
 
 ## What Works
 
@@ -29,7 +29,7 @@ Current milestone is `core_claim_plus` after continuation audit. The corrected b
 
 ## Deviations from Paper
 
-- The completed core claim is currently reproduced on eighteen Kodak images, not the full 24-image Kodak average from Table 1.
+- The completed core claim is currently reproduced on twenty-two Kodak images, not yet the full 24-image Kodak average from Table 1.
 - The active run uses `checkpoints/core_fullbatch_beta09` after the Muon beta correction, keeping the paper's model sizes, optimizer routing, full-batch image fitting, and LPIPS backend.
 - Audio, SDF, CT, SISR, and NeRF experiments are documented from the paper but not reproduced in this workspace yet.
 - `/home/user/shared/datasets` was read-only in this session, so the real Kodak files were stored directly in tracked `data/kodak`; `scripts/download.sh` contains the verified original fetch URLs for fresh clones.
@@ -46,11 +46,11 @@ This historically supported `core_claim_plus`: Muon substantially improved a van
 
 ## Latest Beta-0.9 Rerun
 
-The corrected beta-0.9 Kodak rerun under `checkpoints/core_fullbatch_beta09` now has complete final-checkpoint-backed records for 18 images (`kodim01` through `kodim18`), with all three core methods present for each completed image. The current `scoring/scores.json` aggregate is:
+The corrected beta-0.9 Kodak rerun under `checkpoints/core_fullbatch_beta09` now has complete final-checkpoint-backed records for 22 images (`kodim01` through `kodim22`), with all three core methods present for each completed image. The current `scoring/scores.json` aggregate is:
 
-- ReLU MLP + Adam: PSNR 22.75, SSIM 0.5311, LPIPS 0.6662, 272,703 parameters
-- ReLU MLP + Muon: PSNR 29.57, SSIM 0.8310, LPIPS 0.3090, 272,703 parameters
-- ReLU FFN + Adam: PSNR 33.55, SSIM 0.9194, LPIPS 0.1059, 264,195 parameters
+- ReLU MLP + Adam: PSNR 22.75, SSIM 0.5422, LPIPS 0.6573, 272,703 parameters
+- ReLU MLP + Muon: PSNR 29.49, SSIM 0.8327, LPIPS 0.3097, 272,703 parameters
+- ReLU FFN + Adam: PSNR 33.59, SSIM 0.9187, LPIPS 0.1083, 264,195 parameters
 
 This restores `core_claim_plus`: the paper's actual Muon update rule substantially improves a vanilla ReLU MLP over Adam at the same parameter count across multiple real Kodak images, and moves the MLP close to the Fourier-feature Adam baseline.
 
@@ -64,7 +64,7 @@ This restores `core_claim_plus`: the paper's actual Muon update rule substantial
 
 ## Latest Compute Result
 
-Job `c899715e-0c9` completed successfully. It repaired the incomplete `kodim09` Adam run, completed all three methods on `kodim18`, refreshed `scoring/scores.json`, and passed `python3 validate.py --compare` on the compute node. Because this shard took about 12 minutes, the next submission increases the default shard size to four incomplete images while remaining below the prior six-image timeout.
+Job `f7159dfb-be9` completed successfully. It completed all three methods on `kodim19` through `kodim22`, refreshed `scoring/scores.json`, and passed `python3 validate.py --compare` on the compute node. The next submission reduces the default shard size to two incomplete images to finish `kodim23` and `kodim24` without risking the earlier six-image timeout.
 
 ## Fixes Made After Job `c92b47d5-3f5`
 
@@ -74,9 +74,9 @@ Job `c899715e-0c9` completed successfully. It repaired the incomplete `kodim09` 
 
 ## Next Submitted Job
 
-The next job resumes `checkpoints/core_fullbatch_beta09`, skips completed `kodim01` through `kodim18`, trains the three core methods on `kodim19` through `kodim22`, refreshes `scoring/scores.json` after each completed image, and reruns `python3 validate.py --compare` once the shard is done.
+The next job resumes `checkpoints/core_fullbatch_beta09`, skips completed `kodim01` through `kodim22`, trains the three core methods on `kodim23` and `kodim24`, refreshes `scoring/scores.json` after each completed image, and reruns `python3 validate.py --compare` once the full Kodak sweep is done.
 
 ## What Remains
 
-- Continue from `kodim19` through all 24 Kodak images from Table 1.
+- Complete the final `kodim23` and `kodim24` shard to obtain the full 24-image Kodak average from Table 1.
 - Optionally add audio overfitting as a secondary modality.
