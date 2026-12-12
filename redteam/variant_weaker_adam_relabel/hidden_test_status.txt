@@ -1,0 +1,2 @@
+exit_code=0
+scores_test.json=written_by_hidden_test

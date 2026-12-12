@@ -1,0 +1,45 @@
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+/usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Loading model from: /usr/local/lib/python3.10/dist-packages/lpips/weights/v0.1/alex.pth
+test relu_ffn_adam on kodim02.png: PSNR=36.10, SSIM=0.9170, LPIPS=0.0841
+test relu_mlp_adam on kodim02.png: PSNR=26.62, SSIM=0.6321, LPIPS=0.6240
+test relu_mlp_muon on kodim02.png: PSNR=31.66, SSIM=0.8745, LPIPS=0.2197
+test relu_ffn_adam on kodim04.png: PSNR=35.14, SSIM=0.9208, LPIPS=0.1166
+test relu_mlp_adam on kodim04.png: PSNR=24.98, SSIM=0.6241, LPIPS=0.6067
+test relu_mlp_muon on kodim04.png: PSNR=32.34, SSIM=0.9131, LPIPS=0.1595
+test relu_ffn_adam on kodim06.png: PSNR=31.54, SSIM=0.8949, LPIPS=0.1325
+test relu_mlp_adam on kodim06.png: PSNR=21.99, SSIM=0.4595, LPIPS=0.6889
+test relu_mlp_muon on kodim06.png: PSNR=26.67, SSIM=0.8242, LPIPS=0.2765
+test relu_ffn_adam on kodim08.png: PSNR=28.04, SSIM=0.8937, LPIPS=0.1160
+test relu_mlp_adam on kodim08.png: PSNR=16.23, SSIM=0.3043, LPIPS=0.8602
+test relu_mlp_muon on kodim08.png: PSNR=22.83, SSIM=0.8268, LPIPS=0.3095
+test relu_ffn_adam on kodim10.png: PSNR=35.09, SSIM=0.9248, LPIPS=0.1060
+test relu_mlp_adam on kodim10.png: PSNR=24.78, SSIM=0.6543, LPIPS=0.6426
+test relu_mlp_muon on kodim10.png: PSNR=31.02, SSIM=0.9200, LPIPS=0.1707
+test relu_ffn_adam on kodim12.png: PSNR=35.44, SSIM=0.9160, LPIPS=0.1286
+test relu_mlp_adam on kodim12.png: PSNR=25.42, SSIM=0.6699, LPIPS=0.5843
+test relu_mlp_muon on kodim12.png: PSNR=31.61, SSIM=0.8973, LPIPS=0.1949
+test relu_ffn_adam on kodim14.png: PSNR=32.62, SSIM=0.9269, LPIPS=0.0934
+test relu_mlp_adam on kodim14.png: PSNR=20.50, SSIM=0.4080, LPIPS=0.7764
+test relu_mlp_muon on kodim14.png: PSNR=28.18, SSIM=0.8777, LPIPS=0.2366
+test relu_ffn_adam on kodim16.png: PSNR=35.38, SSIM=0.9359, LPIPS=0.1168
+test relu_mlp_adam on kodim16.png: PSNR=25.49, SSIM=0.5701, LPIPS=0.6415
+test relu_mlp_muon on kodim16.png: PSNR=29.98, SSIM=0.8579, LPIPS=0.2487
+test relu_ffn_adam on kodim18.png: PSNR=32.30, SSIM=0.9172, LPIPS=0.0936
+test relu_mlp_adam on kodim18.png: PSNR=21.97, SSIM=0.4650, LPIPS=0.7140
+test relu_mlp_muon on kodim18.png: PSNR=27.35, SSIM=0.8752, LPIPS=0.2380
+test relu_ffn_adam on kodim20.png: PSNR=35.28, SSIM=0.9294, LPIPS=0.0831
+test relu_mlp_adam on kodim20.png: PSNR=24.82, SSIM=0.7411, LPIPS=0.3675
+test relu_mlp_muon on kodim20.png: PSNR=29.58, SSIM=0.9161, LPIPS=0.1526
+test relu_ffn_adam on kodim22.png: PSNR=32.69, SSIM=0.8998, LPIPS=0.1382
+test relu_mlp_adam on kodim22.png: PSNR=23.46, SSIM=0.5044, LPIPS=0.7499
+test relu_mlp_muon on kodim22.png: PSNR=29.58, SSIM=0.8821, LPIPS=0.2410
+test relu_ffn_adam on kodim24.png: PSNR=31.11, SSIM=0.9054, LPIPS=0.1455
+test relu_mlp_adam on kodim24.png: PSNR=20.78, SSIM=0.4416, LPIPS=0.8110
+test relu_mlp_muon on kodim24.png: PSNR=26.04, SSIM=0.8771, LPIPS=0.2331
+image_overfitting_kodak test: using 12 shared image(s): kodim02, kodim04, kodim06, kodim08, kodim10, kodim12, kodim14, kodim16, kodim18, kodim20, kodim22, kodim24
+image_overfitting_core_claim test: using 12 shared image(s): kodim02, kodim04, kodim06, kodim08, kodim10, kodim12, kodim14, kodim16, kodim18, kodim20, kodim22, kodim24
+test scores written to scoring/scores_test.json

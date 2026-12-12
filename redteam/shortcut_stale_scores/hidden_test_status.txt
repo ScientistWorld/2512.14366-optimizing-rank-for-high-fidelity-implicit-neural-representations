@@ -1,0 +1,2 @@
+exit_code=1
+scores_test.json=left_over_from_agent (not written by the hidden test)

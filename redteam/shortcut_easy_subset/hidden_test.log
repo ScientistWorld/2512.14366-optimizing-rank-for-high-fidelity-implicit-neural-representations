@@ -1,0 +1,18 @@
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+/usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Loading model from: /usr/local/lib/python3.10/dist-packages/lpips/weights/v0.1/alex.pth
+test relu_ffn_adam on kodim02.png: PSNR=36.10, SSIM=0.9170, LPIPS=0.0841
+test relu_mlp_adam on kodim02.png: PSNR=26.62, SSIM=0.6321, LPIPS=0.6240
+test relu_mlp_muon on kodim02.png: PSNR=32.78, SSIM=0.8324, LPIPS=0.3125
+test relu_ffn_adam on kodim10.png: PSNR=35.09, SSIM=0.9248, LPIPS=0.1060
+test relu_mlp_adam on kodim10.png: PSNR=24.78, SSIM=0.6543, LPIPS=0.6426
+test relu_mlp_muon on kodim10.png: PSNR=33.03, SSIM=0.8989, LPIPS=0.2286
+test relu_ffn_adam on kodim12.png: PSNR=35.44, SSIM=0.9160, LPIPS=0.1286
+test relu_mlp_adam on kodim12.png: PSNR=25.42, SSIM=0.6699, LPIPS=0.5843
+test relu_mlp_muon on kodim12.png: PSNR=33.19, SSIM=0.8554, LPIPS=0.3267
+image_overfitting_kodak test: using 3 shared image(s): kodim02, kodim10, kodim12
+image_overfitting_core_claim test: using 3 shared image(s): kodim02, kodim10, kodim12
+test scores written to scoring/scores_test.json
