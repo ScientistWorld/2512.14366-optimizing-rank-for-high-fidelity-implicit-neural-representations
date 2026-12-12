@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
+action: pending
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Redteam audit: train ReLU MLP+Muon seeds 1-3, 10k/1k-epoch and FFN+Muon variants on the 12 test images; run 24 shortcut/check scenarios through the no-arg hidden test (redteam/run_all.sh)"
+notes: ""
