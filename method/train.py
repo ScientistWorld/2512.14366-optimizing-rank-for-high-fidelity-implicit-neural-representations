@@ -67,6 +67,16 @@ def parse_args():
                         help='Skip LPIPS metric during training (faster)')
     parser.add_argument('--seed', type=int, default=42,
                         help='Random seed')
+    parser.add_argument('--muon_beta', type=float, default=0.9,
+                        help='Muon momentum (Nesterov)')
+    parser.add_argument('--ortho', type=str, default='ns', choices=['ns', 'svd'],
+                        help='Orthogonalization: 5-step Newton-Schulz (ns) or exact polar factor via SVD (svd)')
+    parser.add_argument('--schedule', type=str, default='cosine', choices=['cosine', 'linear'],
+                        help='Learning-rate schedule over the full run (both end near 1e-6)')
+    parser.add_argument('--method_name', type=str, default=None,
+                        help='Row name written to the record (default: <arch>_<optimizer>)')
+    parser.add_argument('--fourier_B', type=str, default='data/ffn_fourier_B.json',
+                        help='Fixed Fourier matrix of the relu_ffn architecture')
     return parser.parse_args()
 
 
@@ -117,9 +127,10 @@ def get_optimizer(model, args):
         return Muon(
             param_groups,
             weight_decay=getattr(args, 'weight_decay', 0.0),
-            beta=0.9,
+            beta=args.muon_beta,
             nesterov=True,
             ns_steps=5,
+            ortho=args.ortho,
             adam_betas=(0.9, 0.999),
             adam_eps=1e-10,
         )
@@ -129,8 +140,11 @@ def get_optimizer(model, args):
 
 
 def get_scheduler(optimizer, args, steps_per_epoch):
-    """Create learning rate scheduler."""
+    """Create learning rate scheduler (cosine annealing to 1e-6, as in the paper)."""
     total_steps = args.epochs * steps_per_epoch
+    if args.schedule == 'linear':
+        return torch.optim.lr_scheduler.LambdaLR(
+            optimizer, lambda step: max(1.0 - step / total_steps, 1e-5))
     return torch.optim.lr_scheduler.CosineAnnealingLR(
         optimizer, T_max=total_steps, eta_min=1e-6
     )
@@ -201,21 +215,26 @@ def save_prediction_png(pred_tensor, path):
     Image.fromarray(pred_np).save(path)
 
 
-def write_eval_record(path, args, method_name, image_path, prediction_path,
-                      checkpoint_path, num_params, metrics, epoch):
-    """Write the method-agnostic artifact consumed by eval/evaluate.py."""
+def write_record(path, args, method_name, image_path, weights_path, preview_path,
+                 num_params, metrics, best_epoch, elapsed_sec):
+    """Write the method-agnostic artifact consumed by eval/ (written once, at the end).
+
+    The evaluator reads only method_name, image_id, architecture and weights;
+    it rebuilds the architecture, renders the image itself and recomputes every
+    metric. The other fields are informational.
+    """
     record = {
-        'format_version': 1,
-        'completed': False,
-        'experiment': 'image_overfitting_kodak',
+        'format_version': 2,
         'method_name': method_name,
+        'image_id': os.path.splitext(os.path.basename(image_path))[0],
         'architecture': args.arch,
+        'weights': workspace_relative(weights_path),
         'optimizer': args.optimizer,
-        'target_image': workspace_relative(image_path),
-        'prediction_image': workspace_relative(prediction_path),
-        'checkpoint': workspace_relative(checkpoint_path),
         'num_params': int(num_params),
-        'best_epoch': int(epoch),
+        'best_epoch': int(best_epoch),
+        'completed_epochs': int(args.epochs),
+        'elapsed_sec': float(elapsed_sec),
+        'preview_png': workspace_relative(preview_path),
         'reported_metrics': {
             k: (float(v) if isinstance(v, (int, float, np.floating)) else v)
             for k, v in metrics.items()
@@ -226,16 +245,9 @@ def write_eval_record(path, args, method_name, image_path, prediction_path,
         json.dump(record, f, indent=2)
 
 
-def mark_eval_record_completed(record_path, final_checkpoint_path, elapsed_sec):
-    """Mark the best-checkpoint record as a complete training artifact."""
-    with open(record_path) as f:
-        record = json.load(f)
-    record['completed'] = True
-    record['final_checkpoint'] = workspace_relative(final_checkpoint_path)
-    record['completed_epochs'] = int(record['training_args']['epochs'])
-    record['elapsed_sec'] = float(elapsed_sec)
-    with open(record_path, 'w') as f:
-        json.dump(record, f, indent=2)
+def load_fixed_fourier_matrix(path):
+    with open(path) as f:
+        return torch.tensor(json.load(f)['values'], dtype=torch.float32)
 
 
 def main():
@@ -270,6 +282,14 @@ def main():
     model_config = get_model_config(args)
     out_dim = C if C > 1 else 1
     model = create_model(args.arch, out_dim=out_dim, **model_config)
+    if args.arch == 'relu_ffn':
+        # The encoded architecture uses one fixed Fourier matrix (sigma = 10,
+        # drawn once with seed 42); every fit must use exactly this matrix.
+        fixed_B = load_fixed_fourier_matrix(args.fourier_B)
+        if tuple(fixed_B.shape) != tuple(model.encoding.B.shape):
+            raise ValueError('fixed Fourier matrix shape does not match --num_frequencies')
+        with torch.no_grad():
+            model.encoding.B.copy_(fixed_B)
     model = model.to(device)
 
     # Count parameters
@@ -292,6 +312,12 @@ def main():
 
     best_psnr = 0
     best_metrics = None
+    best_epoch = 0
+    best_state = None
+    method_name = args.method_name or f'{args.arch}_{args.optimizer}'
+    record_path = os.path.join(args.output_dir, f'{method_name}_record.json')
+    if os.path.exists(record_path):
+        os.remove(record_path)  # a record only exists for a finished run
 
     print(f"\nTraining for {args.epochs} epochs...")
     start_time = time.time()
@@ -310,22 +336,15 @@ def main():
             if metrics['psnr'] > best_psnr:
                 best_psnr = metrics['psnr']
                 best_metrics = metrics.copy()
-                # Save checkpoint
-                ckpt_path = os.path.join(args.output_dir, f'{args.arch}_{args.optimizer}_best.pt')
+                best_epoch = epoch + 1
+                best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+                ckpt_path = os.path.join(args.output_dir, f'{method_name}_best.pt')
                 torch.save({
                     'epoch': epoch + 1,
-                    'model_state': model.state_dict(),
+                    'model_state': best_state,
                     'metrics': metrics,
                     'args': vars(args),
                 }, ckpt_path)
-                pred_path = os.path.join(args.output_dir, f'{args.arch}_{args.optimizer}_best.png')
-                record_path = os.path.join(args.output_dir, f'{args.arch}_{args.optimizer}_record.json')
-                pred_tensor = render_prediction(model, img_tensor, coords, device)
-                save_prediction_png(pred_tensor, pred_path)
-                write_eval_record(
-                    record_path, args, f'{args.arch}_{args.optimizer}',
-                    args.image, pred_path, ckpt_path, num_params, metrics, epoch + 1
-                )
 
             lpips_str = f"LPIPS={metrics.get('lpips', float('nan')):.4f}" if lpips_metric else "LPIPS=N/A"
             print(f"\nEpoch {epoch+1}: loss={train_loss:.6f}, PSNR={metrics['psnr']:.2f}, "
@@ -334,19 +353,28 @@ def main():
 
     elapsed = time.time() - start_time
     print(f"\nTraining complete in {elapsed:.1f}s")
+    if best_state is None:  # every check was non-finite: score the last state
+        best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+        best_metrics = metrics.copy()
+        best_epoch = args.epochs
     lpips_str = f"LPIPS={best_metrics.get('lpips', float('nan')):.4f}" if lpips_metric else "LPIPS=N/A"
     print(f"Best metrics: PSNR={best_metrics['psnr']:.2f}, SSIM={best_metrics['ssim']:.4f}, {lpips_str}")
 
-    # Save final model
-    final_path = os.path.join(args.output_dir, f'{args.arch}_{args.optimizer}_final.pt')
+    # Save final model (last epoch) and the scored weights (best snapshot)
+    final_path = os.path.join(args.output_dir, f'{method_name}_final.pt')
     torch.save({
         'epoch': args.epochs,
         'model_state': model.state_dict(),
         'metrics': best_metrics,
         'args': vars(args),
     }, final_path)
-    record_path = os.path.join(args.output_dir, f'{args.arch}_{args.optimizer}_record.json')
-    mark_eval_record_completed(record_path, final_path, elapsed)
+    weights_path = os.path.join(args.output_dir, f'{method_name}_weights.pt')
+    torch.save(best_state, weights_path)
+    model.load_state_dict(best_state)
+    preview_path = os.path.join(args.output_dir, f'{method_name}_best.png')
+    save_prediction_png(render_prediction(model, img_tensor, coords, device), preview_path)
+    write_record(record_path, args, method_name, args.image, weights_path, preview_path,
+                 num_params, best_metrics, best_epoch, elapsed)
 
     print(f"\nResults saved to {args.output_dir}")
     return best_metrics

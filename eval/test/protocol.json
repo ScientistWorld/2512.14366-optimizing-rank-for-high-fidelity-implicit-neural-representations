@@ -1,0 +1,34 @@
+{
+  "slice": "test",
+  "description": "Fixed protocol of the hidden test slice. Every number on the other side of the comparison lives here or next to this file: the image list, the ground truth (eval/test/kodak/), the architectures, the scored rows, the frozen baselines (baselines.json), the Fourier matrix of the encoded architecture (ffn_fourier_B.json), the metric bounds used for failed images, and the hash of the LPIPS backbone.",
+  "image_ids": ["kodim02", "kodim04", "kodim06", "kodim08", "kodim10", "kodim12",
+                "kodim14", "kodim16", "kodim18", "kodim20", "kodim22", "kodim24"],
+  "image_height": 512,
+  "image_width": 768,
+  "experiments": {
+    "image_overfitting_kodak": {
+      "architecture": "relu_mlp",
+      "required_rows": ["relu_mlp_muon"],
+      "baselines": ["relu_mlp_adam", "relu_ffn_adam"]
+    },
+    "image_overfitting_kodak_ffn": {
+      "architecture": "relu_ffn",
+      "required_rows": ["relu_ffn_muon"],
+      "baselines": ["relu_ffn_adam"]
+    }
+  },
+  "reserved_rows": ["relu_mlp_adam", "relu_ffn_adam"],
+  "metrics": {
+    "psnr":      {"higher_is_better": true,  "worst": 0.0, "best": 100.0, "digits": 4},
+    "ssim":      {"higher_is_better": true,  "worst": 0.0, "best": 1.0,   "digits": 5},
+    "edge_psnr": {"higher_is_better": true,  "worst": 0.0, "best": 100.0, "digits": 4},
+    "color_mae": {"higher_is_better": false, "worst": 1.0, "best": 0.0,   "digits": 6},
+    "lpips":     {"higher_is_better": false, "worst": 1.0, "best": 0.0,   "digits": 5}
+  },
+  "lpips_backbone": {
+    "relative_path": "hub/checkpoints/alexnet-owt-7be5be79.pth",
+    "sha256": "7be5be791159472b1fbf3c69796f7cb30dca7ad8466c2df70058c37116cdee02"
+  },
+  "max_record_bytes": 1048576,
+  "max_weights_bytes": 104857600
+}

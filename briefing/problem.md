@@ -2,26 +2,33 @@
 
 ## Task
 
-Fit coordinate-based neural representations to natural signals. Given a target signal and normalized coordinates, a method must learn a continuous function that maps each coordinate to the corresponding signal value and then emit reconstruction artifacts that can be scored by the shared evaluator.
+Fit a coordinate-based neural representation to an image: a fixed neural network maps each pixel coordinate (x, y) in [-1, 1]² to its RGB value, and its weights are learned so that rendering the network on the 768×512 pixel grid reproduces the image. Each Kodak image is an independent fitting problem. The method sees only the image it is fitting.
 
-The primary reproduced benchmark is single-image overfitting on the 24-image Kodak suite. Each image is treated as an independent fitting problem: the model sees only the target image it is fitting and is evaluated by reconstructing that same image.
+The networks are fixed. What a method controls is **how the weights are obtained**: the training procedure, including update rule, initialization, schedule, loss and step selection. Two architectures are used:
+
+| architecture | definition | parameters |
+|---|---|---|
+| `relu_mlp` | 5 linear layers 2 → 300 → 300 → 300 → 300 → 3, ReLU between layers, raw (x, y) input | 272,703 |
+| `relu_ffn` | fixed Fourier features [cos(2π·xB), sin(2π·xB)] with the fixed matrix B in `data/ffn_fourier_B.json` (2 × 256, σ = 10), then 4 linear layers 512 → 256 → 256 → 256 → 3 with ReLU between | 264,195 |
+
+Each image has a fixed budget of **5000 full-batch optimization steps**: 5000 gradient evaluations over all 393,216 pixels, or the same number of pixel visits in minibatches. The budget covers everything done on that image, including restarts, seeds, line searches and hyperparameter trials.
 
 ## Why It Matters
 
-Coordinate-based neural representations are used to model images, audio, geometry, medical scans, and view-synthesis scenes as continuous functions. Their practical value depends on whether they can preserve fine detail under fixed data and model-capacity budgets. A useful improvement should raise reconstruction fidelity without relying on extra target data, pretrained reconstruction shortcuts, or hidden increases in parameter count.
+Coordinate networks represent images, audio, shapes, medical scans and scenes as continuous functions. A plain ReLU MLP on raw coordinates is the simplest and smoothest such model, and it is widely believed to be unable to reproduce fine detail. Encodings and special activations are the usual fix. Whether a better training procedure alone can recover that detail, at a fixed architecture and a fixed compute budget, is the open question here.
 
 ## Success Criteria
 
-A successful method should:
-- Improve reconstruction fidelity on the provided signals.
-- Preserve perceptual and structural detail, not just average pixel accuracy.
-- Report model size so quality gains can be interpreted against capacity.
-- Generalize across multiple target images rather than succeeding on one cherry-picked example.
-- Produce reusable prediction artifacts that can be scored by `scripts/evaluate.sh`.
+A successful method:
+- reconstructs every image more faithfully (PSNR, SSIM, Sobel-edge fidelity, colour error);
+- improves perceptual quality (LPIPS), not only average pixel error;
+- works across all images, not on a selected subset;
+- helps both architectures, since a procedure that only helps one is less general;
+- stays within the fixed architectures and the per-image step budget.
 
 ## Key Challenges
 
-1. **High-frequency detail**: Fine textures, edges, and sharp transitions are difficult to reconstruct accurately.
-2. **Capacity control**: Improvements should not come only from using more parameters.
-3. **Perceptual quality**: Numerically small pixel errors can still produce visible artifacts.
-4. **Robust aggregation**: Scores should be computed over a common completed image set across methods.
+1. **High-frequency detail:** with standard training, a ReLU MLP on raw coordinates produces blurry reconstructions.
+2. **Fixed budget:** gains have to come from using the 5000 steps better, not from more steps.
+3. **Perceptual quality:** small pixel errors can still look wrong.
+4. **Generality:** the same procedure should help an encoded architecture as well.

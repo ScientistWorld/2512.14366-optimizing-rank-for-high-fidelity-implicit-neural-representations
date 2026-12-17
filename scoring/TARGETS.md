@@ -1,23 +1,29 @@
 # Evaluation Targets
 
-## image_overfitting_kodak
+Ranked: `scoring/scores_test.json` (hidden test slice, 12 even-numbered Kodak images), produced by `bash scripts/evaluate_test.sh`. Every target below has a matching entry in that file.
 
-Fit the provided Kodak images independently and evaluate the reconstruction of each target image from saved artifacts.
+## image_overfitting_kodak (weight 0.7): fixed ReLU MLP, 272,703 parameters
 
-- **Primary metric:** PSNR in dB, higher is better.
-- **Secondary metric:** SSIM, higher is better.
-- **Perceptual metric:** LPIPS, lower is better.
-- **Constraint metric:** `param_count`, lower is better when quality is comparable.
+Scored row `relu_mlp_muon`:
+- **Primary:** PSNR (dB), higher is better (coefficient 1.0).
+- **Secondary:** SSIM, higher is better (0.4).
+- **High-frequency detail:** Sobel-edge PSNR (dB), higher is better (0.5).
+- **Colour fidelity:** colour MAE, lower is better (0.3).
+- **Perceptual:** LPIPS, lower is better (0.8).
+- **Constraint, enforced as a gate rather than a metric:** the weights must be exactly the fixed architecture (checked in `checks.<row>.constraint_violation`), and every one of the 12 images must be fitted (`checks.<row>.images_failed`). A violation scores the worst value of every metric.
 
-This target rewards methods that improve fidelity across the full image suite, not a single selected image.
+## image_overfitting_kodak_ffn (weight 0.3): fixed ReLU Fourier-feature network, 264,195 parameters
 
-## image_overfitting_core_claim
+Scored row `relu_ffn_muon`: the same five metrics and coefficients. The same gate applies, and it also requires the fixed Fourier matrix `encoding.B`.
 
-Evaluate the central capacity-controlled claim: stronger reconstruction quality should be achieved without hiding the gain in a larger model.
+## Reference values (gym reproduction, hidden test slice)
 
-- **Primary metric:** PSNR in dB, higher is better.
-- **Perceptual metric:** LPIPS, lower is better.
-- **Constraint metric:** `param_count`, lower is better.
-- **Key comparison:** methods should improve reconstruction metrics while keeping parameter count comparable to the reproduced baseline group.
+These are the committed `scoring/scores_test.json`. `HARDENING.md` lists the variants and shortcuts measured against them.
 
-Future agents should optimize these targets by producing better artifact records under the same data, metric, and capacity-reporting rules.
+## Paper values
+
+`scoring/reference.json` keeps the paper's Table 1 numbers, averaged over all 24 images:
+- ReLU MLP: Adam 22.83 dB, Muon 30.04 dB.
+- ReLU FFN: Adam 31.21 dB, Muon 40.34 dB.
+
+They are context, not targets to match.

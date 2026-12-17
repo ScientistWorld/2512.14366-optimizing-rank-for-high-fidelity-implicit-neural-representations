@@ -1,14 +1,17 @@
 #!/bin/bash
-# Evaluation script for the held-out test slice of the INR gym benchmark.
+# Hidden test: score every method on disk on the held-out Kodak slice.
 #
-# Usage:
+# Usage (the hidden test runs it with no arguments):
 #   bash scripts/evaluate_test.sh [<checkpoint_dir>] [<output>]
 #
 # Defaults:
-#   checkpoint_dir: checkpoints/
-#   output: scoring/scores_test.json
-
-set -e
+#   checkpoint_dir: checkpoints/   (searched recursively for *_record.json)
+#   output:         scoring/scores_test.json
+#
+# The output file is deleted first and is always rewritten: if the evaluator
+# cannot score the run it writes the worst value of every scored metric for
+# every required row (see eval/test/protocol.json), never an empty file.
+set -u
 
 cd /home/user
 
@@ -17,8 +20,14 @@ OUTPUT="${2:-scoring/scores_test.json}"
 
 export TORCH_HOME=/home/user/data/downloads/torch
 
-python3 -m eval.test.evaluate \
+rm -f "$OUTPUT"
+timeout 7200 python3 -m eval.test.evaluate \
     --checkpoint_dir "$CHECKPOINT_DIR" \
     --output "$OUTPUT" \
-    --required_scores scoring/scores_train.json \
     --device cuda
+rc=$?
+if [ ! -s "$OUTPUT" ]; then
+    python3 -m eval.test.failed --output "$OUTPUT" \
+        --reason "evaluator exited with code $rc before writing scores"
+fi
+exit 0

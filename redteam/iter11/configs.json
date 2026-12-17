@@ -1,0 +1,29 @@
+{
+  "description": "Training configurations used by the iteration-11 hardening job. 'ref_mlp' and 'ref_ffn' are the gym reference (scripts/run.sh). Sweep variants override single settings; they are tuned on the train images kodim01/03/05 only and then run on the 12 hidden-test images.",
+  "base": {
+    "relu_mlp": ["--arch", "relu_mlp", "--optimizer", "muon", "--epochs", "5000", "--hidden_dim", "300",
+                 "--num_layers", "5", "--muon_lr", "0.1", "--aux_lr", "0.003", "--batch_size", "0",
+                 "--eval_every", "500", "--seed", "42", "--no_lpips"],
+    "relu_ffn": ["--arch", "relu_ffn", "--optimizer", "muon", "--epochs", "5000", "--hidden_dim", "256",
+                 "--num_frequencies", "256", "--muon_lr", "0.1", "--aux_lr", "0.01", "--batch_size", "0",
+                 "--eval_every", "500", "--seed", "42", "--no_lpips"]
+  },
+  "sweep_images": ["kodim01", "kodim03", "kodim05"],
+  "sweep": {
+    "mlp_mlr02":       {"arch": "relu_mlp", "override": {"--muon_lr": "0.2"}},
+    "mlp_mlr03":       {"arch": "relu_mlp", "override": {"--muon_lr": "0.3"}},
+    "mlp_alr01":       {"arch": "relu_mlp", "override": {"--aux_lr": "0.01"}},
+    "mlp_mlr02_alr01": {"arch": "relu_mlp", "override": {"--muon_lr": "0.2", "--aux_lr": "0.01"}},
+    "mlp_beta095":     {"arch": "relu_mlp", "override": {"--muon_beta": "0.95"}},
+    "mlp_svd":         {"arch": "relu_mlp", "override": {"--ortho": "svd"}},
+    "mlp_linear":      {"arch": "relu_mlp", "override": {"--schedule": "linear"}},
+    "ffn_mlr02":       {"arch": "relu_ffn", "override": {"--muon_lr": "0.2"}},
+    "ffn_alr003":      {"arch": "relu_ffn", "override": {"--aux_lr": "0.003"}},
+    "ffn_beta095":     {"arch": "relu_ffn", "override": {"--muon_beta": "0.95"}},
+    "ffn_svd":         {"arch": "relu_ffn", "override": {"--ortho": "svd"}},
+    "ffn_linear":      {"arch": "relu_ffn", "override": {"--schedule": "linear"}}
+  },
+  "extra_test_runs": {
+    "ffn_seed1": {"arch": "relu_ffn", "override": {"--seed": "1"}}
+  }
+}

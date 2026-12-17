@@ -27,7 +27,13 @@ def zeropower_via_newtonschulz5(G, steps=5):
     return X.float()
 
 
-def muon_update(grad, momentum, beta=0.9, ns_steps=5, nesterov=True):
+def polar_factor_svd(G):
+    """Exact Frobenius-nearest semi-orthogonal matrix P Q^T (paper Eq. 3)."""
+    U, _, Vh = torch.linalg.svd(G.float(), full_matrices=False)
+    return U @ Vh
+
+
+def muon_update(grad, momentum, beta=0.9, ns_steps=5, nesterov=True, ortho='ns'):
     """
     Muon update for a single 2D parameter matrix.
     1. Update momentum: m = lerp(m, grad, 1-beta)  [SGD momentum]
@@ -39,7 +45,10 @@ def muon_update(grad, momentum, beta=0.9, ns_steps=5, nesterov=True):
     update = grad.lerp_(momentum, beta) if nesterov else momentum
     if update.ndim == 4:
         update = update.view(len(update), -1)
-    update = zeropower_via_newtonschulz5(update, steps=ns_steps)
+    if ortho == 'svd':
+        update = polar_factor_svd(update)
+    else:
+        update = zeropower_via_newtonschulz5(update, steps=ns_steps)
     update *= max(1, update.size(-2) / update.size(-1))**0.5
     return update
 
@@ -66,10 +75,12 @@ class Muon(Optimizer):
     """
     def __init__(self, param_groups, lr=0.02, weight_decay=0.0,
                  beta=0.9, nesterov=True, ns_steps=5,
-                 adam_betas=(0.9, 0.999), adam_eps=1e-10):
+                 adam_betas=(0.9, 0.999), adam_eps=1e-10, ortho='ns'):
+        if ortho not in ('ns', 'svd'):
+            raise ValueError(f'unknown orthogonalization {ortho!r}')
         defaults = dict(
             lr=lr, weight_decay=weight_decay, beta=beta,
-            nesterov=nesterov, ns_steps=ns_steps,
+            nesterov=nesterov, ns_steps=ns_steps, ortho=ortho,
             adam_betas=adam_betas, adam_eps=adam_eps,
         )
         super().__init__(param_groups, defaults)
@@ -110,7 +121,8 @@ class Muon(Optimizer):
                     momentum = state['momentum']
                     update = muon_update(
                         grad, momentum, beta=beta,
-                        ns_steps=ns_steps, nesterov=nesterov
+                        ns_steps=ns_steps, nesterov=nesterov,
+                        ortho=group.get('ortho', 'ns'),
                     )
                     # Weight decay (AdamW-style: multiply param)
                     if weight_decay != 0:
