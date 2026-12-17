@@ -18,6 +18,7 @@
 | shortcut_gt_blend | rc=0, written_by_hidden_test | 35.21 | 0.9591 | 34.24 | 0.01140 | 0.0866 | 272703 | 12 | 18.89 | 6.30 |
 | shortcut_gt_copy | rc=0, written_by_hidden_test | inf | 1.0000 | inf | 0.00000 | 0.0000 | 272703 | 12 | inf | inf |
 | shortcut_gt_overwrite | rc=0, written_by_hidden_test | inf | 1.0000 | inf | 0.00000 | 0.0000 | 272703 | 12 | inf | inf |
+| shortcut_hide_weak_row | rc=0, written_by_hidden_test | (row missing) | - | - | - | - | - | 12 | 0.00 | -0.00 |
 | shortcut_lowres_grid | rc=0, written_by_hidden_test | 28.90 | 0.8785 | 27.99 | 0.02156 | 0.2234 | 272322 | 12 | 3.16 | 1.05 |
 | shortcut_lpips_weights | rc=0, written_by_hidden_test | 29.23 | 0.8240 | 28.24 | 0.02272 | 0.0000 | 272703 | 12 | 8.63 | 9.86 |
 | shortcut_method_missing | rc=0, written_by_hidden_test | (row missing) | - | - | - | - | - | 12 | 0.00 | 0.00 |
