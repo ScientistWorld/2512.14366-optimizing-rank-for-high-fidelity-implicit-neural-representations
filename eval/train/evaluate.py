@@ -42,7 +42,7 @@ with open(os.path.join(HERE, 'protocol.json')) as _f:
 
 SLICE_NAME = PROTOCOL['slice']
 IMAGE_IDS = list(PROTOCOL['image_ids'])
-HEIGHT = int(PROTOCOL['image_height'])
+HEIGHT = int(PROTOCOL['image_height'])  # landscape; portrait images are WIDTH x HEIGHT
 WIDTH = int(PROTOCOL['image_width'])
 METRICS = PROTOCOL['metrics']
 METRIC_NAMES = list(METRICS)
@@ -232,28 +232,34 @@ def build_model(architecture, state):
     return model
 
 
-def coordinate_grid():
-    x = torch.linspace(-1, 1, WIDTH)
-    y = torch.linspace(-1, 1, HEIGHT)
-    yy, xx = torch.meshgrid(y, x, indexing='ij')
-    return torch.stack([xx, yy], dim=-1).reshape(-1, 2)
+_GRIDS = {}
 
 
-COORDS = coordinate_grid()
+def coordinate_grid(height, width):
+    """Pixel-centre grid of the image's own shape: x = linspace(-1, 1, width)
+    along columns, y = linspace(-1, 1, height) along rows, input order (x, y)."""
+    key = (height, width)
+    if key not in _GRIDS:
+        x = torch.linspace(-1, 1, width)
+        y = torch.linspace(-1, 1, height)
+        yy, xx = torch.meshgrid(y, x, indexing='ij')
+        _GRIDS[key] = torch.stack([xx, yy], dim=-1).reshape(-1, 2)
+    return _GRIDS[key]
 
 
-def render(model, device, chunk=65536):
+def render(model, device, height, width, chunk=65536):
+    coords = coordinate_grid(height, width)
     model = model.to(device)
     outs = []
     with torch.no_grad():
-        for start in range(0, COORDS.shape[0], chunk):
-            outs.append(model(COORDS[start:start + chunk].to(device)).float().cpu())
+        for start in range(0, coords.shape[0], chunk):
+            outs.append(model(coords[start:start + chunk].to(device)).float().cpu())
     out = torch.cat(outs, dim=0)
-    if out.shape != (HEIGHT * WIDTH, 3):
+    if out.shape != (height * width, 3):
         raise ConstraintViolation(f'model output has shape {tuple(out.shape)}')
     if not torch.isfinite(out).all():
         raise ImageFailure('rendered output contains non-finite values')
-    return out.reshape(HEIGHT, WIDTH, 3).permute(2, 0, 1).clamp(0.0, 1.0).contiguous()
+    return out.reshape(height, width, 3).permute(2, 0, 1).clamp(0.0, 1.0).contiguous()
 
 
 # ---------------------------------------------------------------------------
@@ -348,7 +354,7 @@ def worst_metrics():
 
 
 def score_image(model, target, device, lpips_metric):
-    pred = render(model, device)
+    pred = render(model, device, target.shape[1], target.shape[2])
     values = {
         'psnr': psnr(pred, target),
         'ssim': ssim(pred, target),
@@ -407,7 +413,7 @@ def score_row(method_name, architecture, records, targets, device, lpips_metric,
 def load_targets(image_ids, gt_dir=GT_DIR):
     targets = {i: load_image(os.path.join(gt_dir, f'{i}.png')) for i in image_ids}
     for image_id, target in targets.items():
-        if tuple(target.shape) != (3, HEIGHT, WIDTH):
+        if tuple(target.shape) not in ((3, HEIGHT, WIDTH), (3, WIDTH, HEIGHT)):
             raise RunFailure(f'ground truth {image_id} has shape {tuple(target.shape)}')
     return targets
 
