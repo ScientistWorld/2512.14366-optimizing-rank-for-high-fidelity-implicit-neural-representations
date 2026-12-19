@@ -1,0 +1,250 @@
+{
+  "kodim02/relu_mlp_adam": {
+    "max_abs_weight_diff": 7.351870059967041,
+    "reference": {
+      "psnr": 26.62703573227876,
+      "ssim": 0.6325863599777222,
+      "edge_psnr": 27.444564808521573,
+      "color_mae": 0.026916608214378357,
+      "lpips": 0.629266619682312
+    },
+    "rerun": {
+      "psnr": 26.570471942892482,
+      "ssim": 0.6284756064414978,
+      "edge_psnr": 27.37745561260755,
+      "color_mae": 0.027414632961153984,
+      "lpips": 0.6406418681144714
+    },
+    "delta": {
+      "psnr": -0.056564,
+      "ssim": -0.004111,
+      "edge_psnr": -0.067109,
+      "color_mae": 0.000498,
+      "lpips": 0.011375
+    },
+    "rerun_check": {
+      "architecture": "relu_mlp",
+      "param_count": 272703,
+      "images_scored": 2,
+      "images_failed": {},
+      "constraint_violation": null
+    }
+  },
+  "kodim02/relu_mlp_muon": {
+    "max_abs_weight_diff": 13.104437828063965,
+    "reference": {
+      "psnr": 32.820003962848425,
+      "ssim": 0.8330269455909729,
+      "edge_psnr": 31.937130477713268,
+      "color_mae": 0.014487917535007,
+      "lpips": 0.3142893314361572
+    },
+    "rerun": {
+      "psnr": 32.53200384968098,
+      "ssim": 0.8246541619300842,
+      "edge_psnr": 31.612799529617334,
+      "color_mae": 0.014905158430337906,
+      "lpips": 0.32505348324775696
+    },
+    "delta": {
+      "psnr": -0.288,
+      "ssim": -0.008373,
+      "edge_psnr": -0.324331,
+      "color_mae": 0.000417,
+      "lpips": 0.010764
+    },
+    "rerun_check": {
+      "architecture": "relu_mlp",
+      "param_count": 272703,
+      "images_scored": 2,
+      "images_failed": {},
+      "constraint_violation": null
+    }
+  },
+  "kodim02/relu_ffn_adam": {
+    "max_abs_weight_diff": 0.4753572344779968,
+    "reference": {
+      "psnr": 36.19409561535277,
+      "ssim": 0.9176652431488037,
+      "edge_psnr": 35.8980962374709,
+      "color_mae": 0.011222881264984608,
+      "lpips": 0.08451385796070099
+    },
+    "rerun": {
+      "psnr": 36.35016329591574,
+      "ssim": 0.9195466637611389,
+      "edge_psnr": 36.06237221481567,
+      "color_mae": 0.01107820775359869,
+      "lpips": 0.0791490226984024
+    },
+    "delta": {
+      "psnr": 0.156068,
+      "ssim": 0.001881,
+      "edge_psnr": 0.164276,
+      "color_mae": -0.000145,
+      "lpips": -0.005365
+    },
+    "rerun_check": {
+      "architecture": "relu_ffn",
+      "param_count": 264195,
+      "images_scored": 2,
+      "images_failed": {},
+      "constraint_violation": null
+    }
+  },
+  "kodim02/relu_ffn_muon": {
+    "max_abs_weight_diff": 4.451897144317627,
+    "reference": {
+      "psnr": 43.89842948741986,
+      "ssim": 0.9812860488891602,
+      "edge_psnr": 44.26198856054738,
+      "color_mae": 0.004986874293535948,
+      "lpips": 0.006321602500975132
+    },
+    "rerun": {
+      "psnr": 43.83406720116135,
+      "ssim": 0.9810336232185364,
+      "edge_psnr": 44.18659800883034,
+      "color_mae": 0.005027336534112692,
+      "lpips": 0.0060667661018669605
+    },
+    "delta": {
+      "psnr": -0.064362,
+      "ssim": -0.000252,
+      "edge_psnr": -0.075391,
+      "color_mae": 4e-05,
+      "lpips": -0.000255
+    },
+    "rerun_check": {
+      "architecture": "relu_ffn",
+      "param_count": 264195,
+      "images_scored": 2,
+      "images_failed": {},
+      "constraint_violation": null
+    }
+  },
+  "kodim04/relu_mlp_adam": {
+    "max_abs_weight_diff": 4.583871841430664,
+    "reference": {
+      "psnr": 24.990761131064104,
+      "ssim": 0.6245162487030029,
+      "edge_psnr": 26.429172981202605,
+      "color_mae": 0.036187753081321716,
+      "lpips": 0.6109331846237183
+    },
+    "rerun": {
+      "psnr": 24.76399988970778,
+      "ssim": 0.6188800930976868,
+      "edge_psnr": 26.339088753737336,
+      "color_mae": 0.03705991804599762,
+      "lpips": 0.6175559163093567
+    },
+    "delta": {
+      "psnr": -0.226761,
+      "ssim": -0.005636,
+      "edge_psnr": -0.090084,
+      "color_mae": 0.000872,
+      "lpips": 0.006623
+    },
+    "rerun_check": {
+      "architecture": "relu_mlp",
+      "param_count": 272703,
+      "images_scored": 2,
+      "images_failed": {},
+      "constraint_violation": null
+    }
+  },
+  "kodim04/relu_mlp_muon": {
+    "max_abs_weight_diff": 11.424762725830078,
+    "reference": {
+      "psnr": 30.899021053406134,
+      "ssim": 0.8241147994995117,
+      "edge_psnr": 29.92267589216862,
+      "color_mae": 0.017010999843478203,
+      "lpips": 0.32020139694213867
+    },
+    "rerun": {
+      "psnr": 30.952778423312054,
+      "ssim": 0.8245123028755188,
+      "edge_psnr": 29.972850970339028,
+      "color_mae": 0.016914300620555878,
+      "lpips": 0.31763291358947754
+    },
+    "delta": {
+      "psnr": 0.053757,
+      "ssim": 0.000398,
+      "edge_psnr": 0.050175,
+      "color_mae": -9.7e-05,
+      "lpips": -0.002568
+    },
+    "rerun_check": {
+      "architecture": "relu_mlp",
+      "param_count": 272703,
+      "images_scored": 2,
+      "images_failed": {},
+      "constraint_violation": null
+    }
+  },
+  "kodim04/relu_ffn_adam": {
+    "max_abs_weight_diff": 1.2654706239700317,
+    "reference": {
+      "psnr": 35.21402399793496,
+      "ssim": 0.9213215708732605,
+      "edge_psnr": 34.84278405181667,
+      "color_mae": 0.01256371196359396,
+      "lpips": 0.11670149862766266
+    },
+    "rerun": {
+      "psnr": 35.22060321679874,
+      "ssim": 0.921959638595581,
+      "edge_psnr": 34.85031379407091,
+      "color_mae": 0.012541036121547222,
+      "lpips": 0.11627492308616638
+    },
+    "delta": {
+      "psnr": 0.006579,
+      "ssim": 0.000638,
+      "edge_psnr": 0.00753,
+      "color_mae": -2.3e-05,
+      "lpips": -0.000427
+    },
+    "rerun_check": {
+      "architecture": "relu_ffn",
+      "param_count": 264195,
+      "images_scored": 2,
+      "images_failed": {},
+      "constraint_violation": null
+    }
+  },
+  "kodim04/relu_ffn_muon": {
+    "max_abs_weight_diff": 5.369174957275391,
+    "reference": {
+      "psnr": 42.55253673949927,
+      "ssim": 0.9787843227386475,
+      "edge_psnr": 43.02626320560054,
+      "color_mae": 0.005810671020299196,
+      "lpips": 0.012802212499082088
+    },
+    "rerun": {
+      "psnr": 42.487942398599266,
+      "ssim": 0.9785330891609192,
+      "edge_psnr": 42.929637506288145,
+      "color_mae": 0.005859749391674995,
+      "lpips": 0.012749520130455494
+    },
+    "delta": {
+      "psnr": -0.064594,
+      "ssim": -0.000251,
+      "edge_psnr": -0.096626,
+      "color_mae": 4.9e-05,
+      "lpips": -5.3e-05
+    },
+    "rerun_check": {
+      "architecture": "relu_ffn",
+      "param_count": 264195,
+      "images_scored": 2,
+      "images_failed": {},
+      "constraint_violation": null
+    }
+  }
+}
