@@ -28,7 +28,7 @@ These are the committed `scoring/scores_test.json`. `HARDENING.md` lists the var
 | image_overfitting_kodak_ffn | `relu_ffn_muon` (scored) | 40.8299 | 0.97488 | 41.3189 | 0.007452 | 0.01405 |
 | image_overfitting_kodak_ffn | `relu_ffn_adam` (frozen baseline) | 33.4579 | 0.91586 | 33.3362 | 0.015752 | 0.11229 |
 
-The rows are trained with seed 42. Across reruns with other seeds, the mean PSNR of the scored MLP row moves by up to ±0.15 dB, and the mean PSNR of the FFN row by about 0.1 dB.
+The rows are trained with seed 42. Across reruns with other seeds, the mean PSNR of the scored MLP row moves by up to ±0.15 dB, and the mean PSNR of the FFN row by about 0.1 dB. Retraining the reference on a different GPU type acts like a seed change: per-image PSNR moves by up to 0.3 dB.
 
 ## Paper values
 

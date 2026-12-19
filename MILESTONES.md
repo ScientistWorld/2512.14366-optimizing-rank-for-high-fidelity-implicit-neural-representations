@@ -134,3 +134,11 @@
 - Restored `scripts/run.sh` as the canonical core Kodak shard runner and removed the unreproduced secondary scoring path from the final package.
 - Updated the evaluator to score every compatible method artifact rather than filtering to reproduced paper method identifiers.
 - Kept the milestone at `core_claim_plus` because the full 24-image artifact-backed core comparison still validates and supports the central claim.
+
+### [2026-12-19 19:40] - core_claim_plus
+- Hardened the hidden test (see `HARDENING.md`). It now renders submitted weights of the two fixed architectures and computes every metric from its own ground truth. It uses a fixed image list, failed values for missing or invalid outputs, frozen baselines and a pinned LPIPS backbone.
+- Added the ReLU FFN + Muon row as a scored generality experiment, trained on all 24 images. On all 24 images the paper's claim reproduces in its direction:
+  - ReLU MLP: Adam 22.79 → Muon 29.58 dB (paper: 22.83 → 30.04);
+  - ReLU FFN: Adam 33.76 → Muon 41.03 dB (paper: 31.21 → 40.34).
+- All redteam shortcuts now score worst or equal to the reference. Honest improvements tuned on the train slice score higher by more than seed noise.
+- `scripts/run.sh` is the reference pipeline again. It was rerun on two images: the rerun lands within seed noise of the reference, and is bit-identical only on the same GPU type.

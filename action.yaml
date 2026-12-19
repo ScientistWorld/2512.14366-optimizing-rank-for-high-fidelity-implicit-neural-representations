@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Final check (~15 min): retrain the four reference rows on kodim02 (landscape) and kodim04 (portrait) through redteam/iter11/run_reference.sh (the reference scripts/run.sh) into tmp/verify_ckpt and compare weights and evaluator metrics with the committed reference fits. Writes redteam/iter11/verify/summary.json. No scoring files are touched."
+notes: "Iteration 11 hardening complete (HARDENING.md). Hidden test scores rendered weights of the fixed ReLU MLP / ReLU FFN; fixed 12-image list with worst values for failures; frozen baselines; pinned LPIPS; PSNR cap. Reference test: MLP+Muon 29.25 dB, FFN+Muon 40.83 dB. Better variants (SVD polar factor +1.31 dB, momentum 0.95 +0.43/+0.45 dB) beat seed noise on paired comparisons; all redteam shortcuts score worst or equal to reference. Left to the grader: the 5000-step budget (10k steps +1.75 dB) and best-of-N seeds (+0.14 dB). scripts/run.sh restored to the reference pipeline and verified on 2 images (within seed noise; bitwise only on the same GPU type)."

@@ -243,6 +243,7 @@ The hidden test takes about one minute on one GPU (reference scoring 04:50:45 �
   - An honest re-run of the reference configuration with another seed scores −0.55 to +0.11.
   - Gains below about 0.6 in proxy units (about 0.15 dB) cannot be told apart from seed noise with one seed. Paired per-image comparisons sharpen this (section 3).
 - **Duplicate records fail the image.** An agent that leaves the reference records under `checkpoints/core_fullbatch_beta09/` and adds its own records under the same row names fails every image. `briefing/evaluation.md` says so.
+- **Bit-for-bit reproduction holds only on the same GPU type.** Retraining the reference on other hardware gives different weights, and the scores move by about as much as a seed change (section 8). The hidden test scores saved weights, so the ranked numbers are unaffected.
 - **Proxy normalization.** Gains here use fixed scales; the real ranker normalizes by spread across attempts. Because every row in section 3 moves all metrics in the same direction, the signs do not depend on this.
 
 ## 8. Reference pipeline
@@ -254,3 +255,24 @@ The hidden test takes about one minute on one GPU (reference scoring 04:50:45 �
 4. runs `validate.py --post-design`.
 
 The committed `scores_test.json` and `scores_train.json` come from the reference runs only.
+
+**Check of the pipeline with the current code** (job `f4da787e-064`, `redteam/iter11/verify_job.sh`, results in `redteam/iter11/verify/summary.json`):
+- `redteam/iter11/run_reference.sh` (identical to `scripts/run.sh`) retrained all four rows on kodim02 (landscape) and kodim04 (portrait) from an empty directory. All 8 fits finished with exit code 0, and the evaluator scored every one with no failed image.
+- The job ran on a different node and GPU type than the reference fits (`node*` against `node`; each fit ran 2.7 times slower). The weights are therefore not bit-identical: the trajectories diverge at floating-point level.
+- The scores land within seed noise, with changes in both directions:
+
+| image / row | reference PSNR | rerun ΔPSNR | ΔSSIM | ΔLPIPS |
+|---|---|---|---|---|
+| kodim02 MLP + Adam | 26.627 | −0.057 | −0.0041 | +0.0114 |
+| kodim02 MLP + Muon | 32.820 | −0.288 | −0.0084 | +0.0108 |
+| kodim02 FFN + Adam | 36.194 | +0.156 | +0.0019 | −0.0054 |
+| kodim02 FFN + Muon | 43.898 | −0.064 | −0.0003 | −0.0003 |
+| kodim04 MLP + Adam | 24.991 | −0.227 | −0.0056 | +0.0066 |
+| kodim04 MLP + Muon | 30.899 | +0.054 | +0.0004 | −0.0026 |
+| kodim04 FFN + Adam | 35.214 | +0.007 | +0.0006 | −0.0004 |
+| kodim04 FFN + Muon | 42.553 | −0.065 | −0.0003 | −0.0001 |
+
+- These per-image moves (|Δ| ≤ 0.29 dB) are the same size as the per-image seed spread (sd 0.18–0.36 dB, section 3).
+- On the same hardware, training is bit-for-bit deterministic: the FFN + Muon rows retrained in job `6cd7eaad-1d2` match an independent earlier run exactly (`check_ffn_reference_redteam_copy`).
+- So rerunning `scripts/run.sh` on another GPU type acts like a seed change, and the ranking is not affected. The hidden test never retrains: it scores saved weights, and its output does not depend on the machine or its load.
+
