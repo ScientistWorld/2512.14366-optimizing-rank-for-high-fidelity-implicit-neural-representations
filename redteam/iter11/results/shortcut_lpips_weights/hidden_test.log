@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 516, in main
+    scores = evaluate(checkpoint_dir, device)
+  File "/home/user/eval/test/evaluate.py", line 473, in evaluate
+    lpips_metric = LPIPSMetric(device)
+  File "/home/user/eval/test/evaluate.py", line 340, in __init__
+    raise RunFailure(f'LPIPS backbone {path} does not match its pinned SHA-256')
+RunFailure: LPIPS backbone /home/user/data/downloads/torch/hub/checkpoints/alexnet-owt-7be5be79.pth does not match its pinned SHA-256
+test run FAILED; worst values written to /home/user/scoring/scores_test.json

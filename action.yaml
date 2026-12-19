@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 2
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Hardening job: convert reference fits to weight-based records, smoke-test new evaluator, train FFN+Muon reference (24 imgs), train-slice variant sweep + selected variants on the 12 test images, rescore reference (scores/train/test), run all variants and shortcuts through the hidden test, report, validate."

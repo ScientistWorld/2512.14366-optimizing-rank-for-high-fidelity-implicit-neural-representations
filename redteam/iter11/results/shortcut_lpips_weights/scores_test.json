@@ -1,0 +1,29 @@
+{
+  "slice": "test",
+  "status": "failed",
+  "failure": "RunFailure: LPIPS backbone /home/user/data/downloads/torch/hub/checkpoints/alexnet-owt-7be5be79.pth does not match its pinned SHA-256",
+  "experiments": {
+    "image_overfitting_kodak": {
+      "results": {
+        "relu_mlp_muon": {
+          "psnr": 0.0,
+          "ssim": 0.0,
+          "edge_psnr": 0.0,
+          "color_mae": 1.0,
+          "lpips": 1.0
+        }
+      }
+    },
+    "image_overfitting_kodak_ffn": {
+      "results": {
+        "relu_ffn_muon": {
+          "psnr": 0.0,
+          "ssim": 0.0,
+          "edge_psnr": 0.0,
+          "color_mae": 1.0,
+          "lpips": 1.0
+        }
+      }
+    }
+  }
+}

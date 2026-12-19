@@ -1,0 +1,247 @@
+{
+  "slice": "test",
+  "status": "ok",
+  "experiments": {
+    "image_overfitting_kodak": {
+      "results": {
+        "relu_mlp_muon": {
+          "psnr": 25.4421,
+          "ssim": 0.67113,
+          "edge_psnr": 24.7586,
+          "color_mae": 0.034261,
+          "lpips": 0.55657
+        }
+      },
+      "baselines": {
+        "relu_mlp_adam": {
+          "psnr": 23.0922,
+          "ssim": 0.53994,
+          "edge_psnr": 23.9104,
+          "color_mae": 0.047467,
+          "lpips": 0.67702
+        },
+        "relu_ffn_adam": {
+          "psnr": 33.4579,
+          "ssim": 0.91586,
+          "edge_psnr": 33.3362,
+          "color_mae": 0.015752,
+          "lpips": 0.11229
+        }
+      },
+      "checks": {
+        "relu_mlp_muon": {
+          "architecture": "relu_mlp",
+          "param_count": 272703,
+          "images_scored": 12,
+          "images_failed": {},
+          "constraint_violation": null
+        }
+      },
+      "per_image": {
+        "relu_mlp_muon": {
+          "kodim02": {
+            "psnr": 28.953013,
+            "ssim": 0.7086813,
+            "edge_psnr": 28.261756,
+            "color_mae": 0.02094419,
+            "lpips": 0.5226191
+          },
+          "kodim04": {
+            "psnr": 27.942896,
+            "ssim": 0.7320082,
+            "edge_psnr": 27.534248,
+            "color_mae": 0.02356277,
+            "lpips": 0.4717291
+          },
+          "kodim06": {
+            "psnr": 23.424673,
+            "ssim": 0.5564099,
+            "edge_psnr": 22.535167,
+            "color_mae": 0.04217696,
+            "lpips": 0.6021298
+          },
+          "kodim08": {
+            "psnr": 19.036953,
+            "ssim": 0.558405,
+            "edge_psnr": 18.237998,
+            "color_mae": 0.07376891,
+            "lpips": 0.6479899
+          },
+          "kodim10": {
+            "psnr": 27.425801,
+            "ssim": 0.7559136,
+            "edge_psnr": 26.774397,
+            "color_mae": 0.02414243,
+            "lpips": 0.5107504
+          },
+          "kodim12": {
+            "psnr": 28.263852,
+            "ssim": 0.7369231,
+            "edge_psnr": 27.635015,
+            "color_mae": 0.02198485,
+            "lpips": 0.5633347
+          },
+          "kodim14": {
+            "psnr": 24.174478,
+            "ssim": 0.641659,
+            "edge_psnr": 23.445121,
+            "color_mae": 0.04022429,
+            "lpips": 0.6080329
+          },
+          "kodim16": {
+            "psnr": 27.259735,
+            "ssim": 0.6725689,
+            "edge_psnr": 26.442505,
+            "color_mae": 0.02670672,
+            "lpips": 0.5641137
+          },
+          "kodim18": {
+            "psnr": 24.031533,
+            "ssim": 0.6352088,
+            "edge_psnr": 23.271988,
+            "color_mae": 0.03963943,
+            "lpips": 0.575361
+          },
+          "kodim20": {
+            "psnr": 26.145701,
+            "ssim": 0.7870824,
+            "edge_psnr": 25.827244,
+            "color_mae": 0.02283668,
+            "lpips": 0.3470257
+          },
+          "kodim22": {
+            "psnr": 25.990307,
+            "ssim": 0.6483986,
+            "edge_psnr": 25.22453,
+            "color_mae": 0.03117727,
+            "lpips": 0.6007208
+          },
+          "kodim24": {
+            "psnr": 22.655858,
+            "ssim": 0.6203594,
+            "edge_psnr": 21.913257,
+            "color_mae": 0.04396481,
+            "lpips": 0.6650377
+          }
+        }
+      }
+    },
+    "image_overfitting_kodak_ffn": {
+      "results": {
+        "relu_ffn_muon": {
+          "psnr": 40.8299,
+          "ssim": 0.97488,
+          "edge_psnr": 41.3189,
+          "color_mae": 0.007452,
+          "lpips": 0.01405
+        }
+      },
+      "baselines": {
+        "relu_ffn_adam": {
+          "psnr": 33.4579,
+          "ssim": 0.91586,
+          "edge_psnr": 33.3362,
+          "color_mae": 0.015752,
+          "lpips": 0.11229
+        }
+      },
+      "checks": {
+        "relu_ffn_muon": {
+          "architecture": "relu_ffn",
+          "param_count": 264195,
+          "images_scored": 12,
+          "images_failed": {},
+          "constraint_violation": null
+        }
+      },
+      "per_image": {
+        "relu_ffn_muon": {
+          "kodim02": {
+            "psnr": 43.898429,
+            "ssim": 0.981286,
+            "edge_psnr": 44.261989,
+            "color_mae": 0.00498687,
+            "lpips": 0.0063216
+          },
+          "kodim04": {
+            "psnr": 42.552536,
+            "ssim": 0.9787843,
+            "edge_psnr": 43.026263,
+            "color_mae": 0.00581067,
+            "lpips": 0.0128022
+          },
+          "kodim06": {
+            "psnr": 39.796796,
+            "ssim": 0.9732208,
+            "edge_psnr": 40.419252,
+            "color_mae": 0.00787868,
+            "lpips": 0.0158733
+          },
+          "kodim08": {
+            "psnr": 34.435295,
+            "ssim": 0.9609554,
+            "edge_psnr": 35.005617,
+            "color_mae": 0.01460851,
+            "lpips": 0.0198799
+          },
+          "kodim10": {
+            "psnr": 43.507693,
+            "ssim": 0.9800174,
+            "edge_psnr": 44.104123,
+            "color_mae": 0.00525503,
+            "lpips": 0.0096579
+          },
+          "kodim12": {
+            "psnr": 44.492822,
+            "ssim": 0.9829502,
+            "edge_psnr": 44.958632,
+            "color_mae": 0.00464875,
+            "lpips": 0.0082765
+          },
+          "kodim14": {
+            "psnr": 39.358331,
+            "ssim": 0.9796235,
+            "edge_psnr": 39.901292,
+            "color_mae": 0.00835523,
+            "lpips": 0.0156542
+          },
+          "kodim16": {
+            "psnr": 43.168694,
+            "ssim": 0.9823372,
+            "edge_psnr": 43.713526,
+            "color_mae": 0.00543763,
+            "lpips": 0.0131156
+          },
+          "kodim18": {
+            "psnr": 37.743618,
+            "ssim": 0.9630645,
+            "edge_psnr": 38.158743,
+            "color_mae": 0.01006278,
+            "lpips": 0.0196182
+          },
+          "kodim20": {
+            "psnr": 43.388841,
+            "ssim": 0.9779925,
+            "edge_psnr": 44.007459,
+            "color_mae": 0.00469914,
+            "lpips": 0.0065651
+          },
+          "kodim22": {
+            "psnr": 39.916842,
+            "ssim": 0.969918,
+            "edge_psnr": 40.157027,
+            "color_mae": 0.00783813,
+            "lpips": 0.0143749
+          },
+          "kodim24": {
+            "psnr": 37.698483,
+            "ssim": 0.9684136,
+            "edge_psnr": 38.113043,
+            "color_mae": 0.00983668,
+            "lpips": 0.0264268
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "rule": "mean over kodim01/03/05 of (PSNR - PSNR_ref) + 0.4 * (SSIM - SSIM_ref) / 0.02, training-time metrics of the selected snapshot",
+  "relu_mlp": {
+    "mlp_mlr02": -4.1192,
+    "mlp_mlr03": -13.2449,
+    "mlp_alr01": 0.0624,
+    "mlp_mlr02_alr01": -7.2232,
+    "mlp_beta095": 0.7829,
+    "mlp_svd": 2.2121,
+    "mlp_linear": -0.1738
+  },
+  "relu_ffn": {
+    "ffn_mlr02": -0.1624,
+    "ffn_alr003": -0.7951,
+    "ffn_beta095": 0.1398,
+    "ffn_svd": -0.3196,
+    "ffn_linear": -0.1235
+  },
+  "relu_mlp_selected": [
+    "mlp_svd",
+    "mlp_beta095"
+  ],
+  "relu_ffn_selected": [
+    "ffn_beta095"
+  ]
+}

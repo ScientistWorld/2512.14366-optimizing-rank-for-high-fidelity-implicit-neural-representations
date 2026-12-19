@@ -1,0 +1,7 @@
+/usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+test image_overfitting_kodak relu_mlp_muon: psnr=29.6799, ssim=0.82948, edge_psnr=28.7711, color_mae=0.021676, lpips=0.30571
+test image_overfitting_kodak_ffn relu_ffn_muon: psnr=40.8299, ssim=0.97488, edge_psnr=41.3189, color_mae=0.007452, lpips=0.01405
+test scores written to /home/user/scoring/scores_test.json

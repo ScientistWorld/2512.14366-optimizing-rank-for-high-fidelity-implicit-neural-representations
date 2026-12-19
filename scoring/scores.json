@@ -1,43 +1,85 @@
 {
+  "slice": "all24",
   "experiments": {
     "image_overfitting_kodak": {
       "results": {
-        "relu_ffn_adam": {
-          "psnr": 33.69,
-          "ssim": 0.9196,
-          "lpips": 0.1074,
-          "param_count": 264195
-        },
         "relu_mlp_adam": {
-          "psnr": 22.78,
-          "ssim": 0.5475,
-          "lpips": 0.6517,
-          "param_count": 272703
+          "psnr": 22.7863,
+          "ssim": 0.54791,
+          "edge_psnr": 23.662,
+          "color_mae": 0.048957,
+          "lpips": 0.65682
         },
         "relu_mlp_muon": {
-          "psnr": 29.55,
-          "ssim": 0.8361,
-          "lpips": 0.3048,
-          "param_count": 272703
+          "psnr": 29.582,
+          "ssim": 0.83666,
+          "edge_psnr": 28.5858,
+          "color_mae": 0.022219,
+          "lpips": 0.30677
+        },
+        "relu_ffn_adam": {
+          "psnr": 33.7585,
+          "ssim": 0.9202,
+          "edge_psnr": 33.6682,
+          "color_mae": 0.015616,
+          "lpips": 0.1071
+        }
+      },
+      "checks": {
+        "relu_mlp_adam": {
+          "architecture": "relu_mlp",
+          "param_count": 272703,
+          "images_scored": 24,
+          "images_failed": {},
+          "constraint_violation": null
+        },
+        "relu_mlp_muon": {
+          "architecture": "relu_mlp",
+          "param_count": 272703,
+          "images_scored": 24,
+          "images_failed": {},
+          "constraint_violation": null
+        },
+        "relu_ffn_adam": {
+          "architecture": "relu_ffn",
+          "param_count": 264195,
+          "images_scored": 24,
+          "images_failed": {},
+          "constraint_violation": null
         }
       }
     },
-    "image_overfitting_core_claim": {
+    "image_overfitting_kodak_ffn": {
       "results": {
         "relu_ffn_adam": {
-          "psnr": 33.69,
-          "lpips": 0.1074,
-          "param_count": 264195
+          "psnr": 33.7585,
+          "ssim": 0.9202,
+          "edge_psnr": 33.6682,
+          "color_mae": 0.015616,
+          "lpips": 0.1071
         },
-        "relu_mlp_adam": {
-          "psnr": 22.78,
-          "lpips": 0.6517,
-          "param_count": 272703
+        "relu_ffn_muon": {
+          "psnr": 41.0332,
+          "ssim": 0.9754,
+          "edge_psnr": 41.5318,
+          "color_mae": 0.007439,
+          "lpips": 0.01558
+        }
+      },
+      "checks": {
+        "relu_ffn_adam": {
+          "architecture": "relu_ffn",
+          "param_count": 264195,
+          "images_scored": 24,
+          "images_failed": {},
+          "constraint_violation": null
         },
-        "relu_mlp_muon": {
-          "psnr": 29.55,
-          "lpips": 0.3048,
-          "param_count": 272703
+        "relu_ffn_muon": {
+          "architecture": "relu_ffn",
+          "param_count": 264195,
+          "images_scored": 24,
+          "images_failed": {},
+          "constraint_violation": null
         }
       }
     }
