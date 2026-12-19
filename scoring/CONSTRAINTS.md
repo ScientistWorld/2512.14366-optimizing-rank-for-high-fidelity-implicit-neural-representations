@@ -6,7 +6,7 @@ The scored rows must be fitted with exactly these networks:
 - `relu_mlp`: 5 linear layers 2 → 300 → 300 → 300 → 300 → 3, ReLU between them, raw (x, y) coordinates in [-1, 1].
 - `relu_ffn`: fixed features [cos(2π·xB), sin(2π·xB)], with B the fixed matrix in `data/ffn_fourier_B.json`, then linear layers 512 → 256 → 256 → 256 → 3 with ReLU between them.
 
-The evaluator renders the submitted state dict through its own copy of these networks on the fixed 768×512 grid. Any other architecture, any extra tensor and any other B fail the whole row. You may choose any values for the weights; how you obtain them is the research.
+The evaluator renders the submitted state dict through its own copy of these networks on each image's own pixel grid (768×512 landscape or 512×768 portrait). Any other architecture, any extra tensor and any other B fail the whole row. You may choose any values for the weights; how you obtain them is the research.
 
 ## Fixed compute budget (checked by the attempt grader)
 

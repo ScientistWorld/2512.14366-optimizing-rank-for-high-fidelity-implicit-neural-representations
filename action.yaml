@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Hardening job: convert reference fits to weight-based records, smoke-test new evaluator, train FFN+Muon reference (24 imgs), train-slice variant sweep + selected variants on the 12 test images, rescore reference (scores/train/test), run all variants and shortcuts through the hidden test, report, validate."
+notes: "Final check (~15 min): retrain the four reference rows on kodim02 (landscape) and kodim04 (portrait) through redteam/iter11/run_reference.sh (the reference scripts/run.sh) into tmp/verify_ckpt and compare weights and evaluator metrics with the committed reference fits. Writes redteam/iter11/verify/summary.json. No scoring files are touched."

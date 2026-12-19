@@ -2,7 +2,7 @@
 
 ## Task
 
-Fit a coordinate-based neural representation to an image: a fixed neural network maps each pixel coordinate (x, y) in [-1, 1]² to its RGB value, and its weights are learned so that rendering the network on the 768×512 pixel grid reproduces the image. Each Kodak image is an independent fitting problem. The method sees only the image it is fitting.
+Fit a coordinate-based neural representation to an image: a fixed neural network maps each pixel coordinate (x, y) in [-1, 1]² to its RGB value, and its weights are learned so that rendering the network on the image's pixel grid (768×512 landscape or 512×768 portrait) reproduces the image. Each Kodak image is an independent fitting problem. The method sees only the image it is fitting.
 
 The networks are fixed. What a method controls is **how the weights are obtained**: the training procedure, including update rule, initialization, schedule, loss and step selection. Two architectures are used:
 

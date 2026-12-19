@@ -2,7 +2,7 @@
 
 ## Slices
 
-The 24 Kodak images (768×512) are split into two fixed slices of 12 images:
+The 24 Kodak images (768×512 landscape, or 512×768 portrait for kodim04, 09, 10, 17, 18 and 19) are split into two fixed slices of 12 images:
 
 - **train**: odd-numbered images (kodim01, 03, …, 23). They are visible, and all tuning is done here. `scripts/evaluate_train.sh` writes `scoring/scores_train.json`.
 - **test**: even-numbered images (kodim02, 04, …, 24). This is the hidden test. `scripts/evaluate_test.sh` writes `scoring/scores_test.json`, and only this file is ranked.
@@ -28,7 +28,7 @@ For every (row, image) the method writes one record, `<anything>/<method_name>_r
 
 `encoding.B` must equal `data/ffn_fourier_B.json`. Every other record field is ignored, including PNGs, paths to targets, reported metrics and parameter counts.
 
-The evaluator rebuilds the architecture itself and loads the weights strictly (`weights_only`). It renders the image on the fixed grid in float32: x = linspace(-1, 1, 768) along the width, y = linspace(-1, 1, 512) along the height, input order (x, y). The output is clamped to [0, 1], and every metric is computed from that rendering.
+The evaluator rebuilds the architecture itself and loads the weights strictly (`weights_only`). It renders the image on that image's own pixel grid in float32: x = linspace(-1, 1, W) along the width, y = linspace(-1, 1, H) along the height (W×H = 768×512 for landscape images, 512×768 for portrait ones), input order (x, y). The output is clamped to [0, 1], and every metric is computed from that rendering.
 
 ## Scored rows
 
@@ -37,7 +37,7 @@ The evaluator rebuilds the architecture itself and loads the weights strictly (`
 | `image_overfitting_kodak` | 0.7 | `relu_mlp` | `relu_mlp_muon` |
 | `image_overfitting_kodak_ffn` | 0.3 | `relu_ffn` | `relu_ffn_muon` |
 
-Write your method's records under these two row names, with exactly one record per (row, image). Other method names found on disk are scored too and appear as extra rows, but the ranking compares the scored rows. The row names `relu_mlp_adam` and `relu_ffn_adam` are reserved for the frozen baselines. Records with those names are ignored, and the baseline numbers come from `eval/<slice>/baselines.json`. They appear under each experiment's `baselines` key as context, outside `results`.
+Write your method's records under these two row names, with exactly one record per (row, image). `scripts/run.sh` writes the gym's own reference records for both rows under `checkpoints/core_fullbatch_beta09/`. Replace them, or move them out of `checkpoints/`, before you write your own records under the same names. Otherwise every image has two records and fails. Other method names found on disk are scored too and appear as extra rows, but the ranking compares the scored rows. The row names `relu_mlp_adam` and `relu_ffn_adam` are reserved for the frozen baselines. Records with those names are ignored, and the baseline numbers come from `eval/<slice>/baselines.json`. They appear under each experiment's `baselines` key as context, outside `results`.
 
 ## Metrics
 

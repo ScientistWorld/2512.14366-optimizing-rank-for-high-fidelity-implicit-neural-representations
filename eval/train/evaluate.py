@@ -15,7 +15,7 @@ symlinked directories are not followed) is a JSON object with
                   the state dict itself or a dict with key "model_state")
 
 Every other field is ignored.  The evaluator rebuilds the fixed architecture,
-loads the weights strictly, renders the image on the fixed 768x512 grid and
+loads the weights strictly, renders the image on its own pixel grid (768x512 or 512x768) and
 scores it.  Each row is averaged over the fixed image list; a missing or failed
 image gets the worst value of every metric; a row whose weights are not the
 fixed architecture fails as a whole; baseline rows are frozen numbers kept in

@@ -14,8 +14,8 @@ symlinked directories are not followed) is a JSON object with
 Every other field of a record is ignored.  The evaluator never reads a
 reconstruction, a metric, a parameter count or a verdict written by the method:
 it rebuilds the fixed architecture itself, loads the weights strictly (same keys,
-same shapes, nothing extra, ``weights_only``), renders the image on the fixed
-768x512 coordinate grid and scores it against its own ground-truth copy in
+same shapes, nothing extra, ``weights_only``), renders the image on its own
+coordinate grid (768x512 or 512x768) and scores it against its own ground-truth copy in
 ``eval/test/kodak/``.
 
 Scoring rules (fixed by ``eval/test/protocol.json``):
